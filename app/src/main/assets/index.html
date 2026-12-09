@@ -209,7 +209,7 @@
       body.focus-mode.screen-open #outputScreenResizer { grid-column: 2; grid-row: 1 / 4; width: 6px; opacity: 1; pointer-events: auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
       body.focus-mode.screen-open #outputScreenPanel { grid-column: 3; grid-row: 1; opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); }
       body.focus-mode.screen-open #consoleResizer { grid-column: 3; grid-row: 2; }
-      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; height: var(--console-h); }
+      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; height: var(--focus-console-h, 52%); }
     }
 
     @keyframes tabFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -717,6 +717,7 @@ with open("notes.txt", "r") as f:
         rightDock.style.width = state.sizes.rightDockWidth + 'px';
         document.documentElement.style.setProperty('--screen-w', state.sizes.screenPct + '%');
         document.documentElement.style.setProperty('--focus-col-w', (state.sizes.focusColPct || 48) + '%');
+        document.documentElement.style.setProperty('--focus-console-h', (state.sizes.focusConsolePct || 52) + '%');
         document.documentElement.style.setProperty('--console-h', state.sizes.consoleHeight + 'px');
         if (state.activeTab) {
           document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
@@ -812,7 +813,7 @@ with open("notes.txt", "r") as f:
     $('btnCollapseCatalog').onclick = () => { state.catalogOpen = false; syncPanels(); };
     $('btnToggleScreen').onclick = () => { state.screenOpen = !state.screenOpen; syncPanels(); };
     $('btnCloseScreen').onclick = () => { state.screenOpen = false; syncPanels(); };
-    $('btnFocus').onclick = () => { if (!isMobile()) { state.focus = !state.focus; syncPanels(); } };
+    $('btnFocus').onclick = () => { if (!isMobile()) { state.focus = !state.focus; if (state.focus) state.screenOpen = true; syncPanels(); } };
     mobileBackdrop.onclick = () => { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); };
 
     // --- POINTER-CAPTURED RESIZERS (SMOOTH & ZERO-LAG) ---
@@ -853,16 +854,19 @@ with open("notes.txt", "r") as f:
       const ws = centerWorkspace.getBoundingClientRect();
       if (state.focus && !state.screenOpen && !isMobile()) {
         const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-        document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+        state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+      } else if (state.focus && state.screenOpen && !isMobile()) {
+        const pct = Math.max(22, Math.min(76, Math.round(((ws.bottom - e.clientY) / ws.height) * 100)));
+        state.sizes.focusConsolePct = pct; document.documentElement.style.setProperty('--focus-console-h', pct + '%');
       } else {
         const h = Math.max(75, Math.min(ws.height * 0.78, Math.round(ws.bottom - e.clientY)));
         state.sizes.consoleHeight = h; document.documentElement.style.setProperty('--console-h', h + 'px');
       }
     });
 
-    $('btnConsoleExpand').onclick = () => { state.sizes.consoleHeight = Math.round(centerWorkspace.clientHeight * 0.55); document.documentElement.style.setProperty('--console-h', state.sizes.consoleHeight + 'px'); saveSettings(); };
-    $('btnConsoleShrink').onclick = () => { state.sizes.consoleHeight = 95; document.documentElement.style.setProperty('--console-h', '95px'); saveSettings(); };
-    $('btnConsoleResetSize').onclick = () => { state.sizes.consoleHeight = 215; document.documentElement.style.setProperty('--console-h', '215px'); saveSettings(); };
+    $('btnConsoleExpand').onclick = () => { if (state.focus && state.screenOpen && !isMobile()) { state.sizes.focusConsolePct = 70; document.documentElement.style.setProperty('--focus-console-h', '70%'); } else { state.sizes.consoleHeight = Math.round(centerWorkspace.clientHeight * 0.55); document.documentElement.style.setProperty('--console-h', state.sizes.consoleHeight + 'px'); } saveSettings(); };
+    $('btnConsoleShrink').onclick = () => { if (state.focus && state.screenOpen && !isMobile()) { state.sizes.focusConsolePct = 26; document.documentElement.style.setProperty('--focus-console-h', '26%'); } else { state.sizes.consoleHeight = 95; document.documentElement.style.setProperty('--console-h', '95px'); } saveSettings(); };
+    $('btnConsoleResetSize').onclick = () => { if (state.focus && state.screenOpen && !isMobile()) { state.sizes.focusConsolePct = 52; document.documentElement.style.setProperty('--focus-console-h', '52%'); } else { state.sizes.consoleHeight = 215; document.documentElement.style.setProperty('--console-h', '215px'); } saveSettings(); };
 
     // --- PYTHON BLOCKS & DRAG-AND-DROP ---
     function classifyPy(raw) {
