@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="115" fill="#121214"/>
-  <path d="M 135 160 L 55 256 L 135 352" fill="none" stroke="#38bdf8" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 377 160 L 457 256 L 377 352" fill="none" stroke="#38bdf8" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="translate(156, 156) scale(8.33)">
-    <path fill="#38bdf8" stroke="#121214" stroke-width="0.3" fill-rule="evenodd" d="M11.914 0C5.82 0 6.2 2.642 6.2 2.642l.008 2.738h5.814v.821H3.898S0 5.758 0 11.907c0 6.147 3.403 5.93 3.403 5.93h2.03v-2.853s-.11-3.402 3.35-3.402h5.765s3.24.052 3.24-3.131V1.432S18.28 0 11.914 0zm-3.206 1.84a1.045 1.045 0 1 1 0 2.093 1.045 1.045 0 0 1 0-2.093z"/>
-    <path fill="#38bdf8" stroke="#121214" stroke-width="0.3" fill-rule="evenodd" d="M12.086 24c6.094 0 5.714-2.642 5.714-2.642l-.008-2.738h-5.814v-.821h8.124S24 18.242 24 12.093c0-6.147-3.403-5.93-3.403-5.93h-2.03v2.853s.11 3.402-3.35 3.402h-5.765s-3.24-.052-3.24 3.131v7.02S5.72 24 12.086 24zm3.206-1.84a1.045 1.045 0 1 1 0-2.093 1.045 1.045 0 0 1 0 2.093z"/>
+  <rect width="512" height="512" rx="115" fill="#000000"/>
+  <!-- Left < Chevron -->
+  <path d="M 125 155 L 45 256 L 125 357" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right > Chevron -->
+  <path d="M 387 155 L 467 256 L 387 357" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center Python Logo (White with black boundary lines) -->
+  <g transform="translate(136, 136) scale(10)">
+    <path fill="#ffffff" stroke="#000000" stroke-width="0.35" fill-rule="evenodd" d="M11.914 0C5.82 0 6.2 2.642 6.2 2.642l.008 2.738h5.814v.821H3.898S0 5.758 0 11.907c0 6.147 3.403 5.93 3.403 5.93h2.03v-2.853s-.11-3.402 3.35-3.402h5.765s3.24.052 3.24-3.131V1.432S18.28 0 11.914 0zm-3.206 1.84a1.045 1.045 0 1 1 0 2.093 1.045 1.045 0 0 1 0-2.093z"/>
+    <path fill="#ffffff" stroke="#000000" stroke-width="0.35" fill-rule="evenodd" d="M12.086 24c6.094 0 5.714-2.642 5.714-2.642l-.008-2.738h-5.814v-.821h8.124S24 18.242 24 12.093c0-6.147-3.403-5.93-3.403-5.93h-2.03v2.853s.11 3.402-3.35 3.402h-5.765s-3.24-.052-3.24 3.131v7.02S5.72 24 12.086 24zm3.206-1.84a1.045 1.045 0 1 1 0-2.093 1.045 1.045 0 0 1 0 2.093z"/>
   </g>
 </svg>
