@@ -1,0 +1,111 @@
+package com.knight.pythonrunner
+
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.webkit.*
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import org.json.JSONObject
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    private val filePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        filePathCallback?.onReceiveValue(uris.toTypedArray())
+        filePathCallback = null
+    }
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun getMaterialYouColors(): String {
+            val json = JSONObject()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    val accentColor = resources.getColor(android.R.color.system_accent1_300, theme)
+                    val primaryColor = resources.getColor(android.R.color.system_accent1_700, theme)
+                    val bgColor = resources.getColor(android.R.color.system_neutral1_900, theme)
+
+                    json.put("accent", String.format("#%06X", 0xFFFFFF and accentColor))
+                    json.put("primary", String.format("#%06X", 0xFFFFFF and primaryColor))
+                    json.put("background", String.format("#%06X", 0xFFFFFF and bgColor))
+                    return json.toString()
+                } catch (_: Exception) {}
+            }
+            json.put("accent", "#38bdf8")
+            json.put("primary", "#27272a")
+            json.put("background", "#18181b")
+            return json.toString()
+        }
+
+        @JavascriptInterface
+        fun syncSystemBars(hexColor: String) {
+            runOnUiThread {
+                try {
+                    val color = Color.parseColor(hexColor)
+                    window.statusBarColor = color
+                    window.navigationBarColor = color
+                    val insets = WindowCompat.getInsetsController(window, window.decorView)
+                    insets.isAppearanceLightStatusBars = false
+                    insets.isAppearanceLightNavigationBars = false
+                } catch (_: Exception) {}
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = Color.parseColor("#18181b")
+        window.navigationBarColor = Color.parseColor("#18181b")
+
+        webView = WebView(this)
+        setContentView(webView)
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = true
+            databaseEnabled = true
+            useWideViewPort = true
+            loadWithOverviewMode = true
+        }
+
+        webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                this@MainActivity.filePathCallback?.onReceiveValue(null)
+                this@MainActivity.filePathCallback = filePathCallback
+                filePickerLauncher.launch("*/*")
+                return true
+            }
+        }
+
+        webView.webViewClient = WebViewClient()
+        webView.loadUrl("file:///android_asset/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    finish()
+                }
+            }
+        })
+    }
+}

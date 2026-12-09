@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Python 3 Runner</title>
+  <meta name="theme-color" content="#18181b" id="metaThemeColor" />
+  <link rel="icon" type="image/svg+xml" href="/images/python-favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend+Giga:wght@400;500;600;700&family=Lexend+Mega:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #121212; --bg-panel: #18181b; --bg-card: #202024;
+      --border: #2a2a2e; --border-focus: #ffffff; --text: #f1f1f1; --text-muted: #a1a1aa;
+      --primary: #27272a; --accent: #ffffff; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+      --color-comment: #71717a; --color-var: #60a5fa; --color-io: #34d399; --color-sel: #fbbf24;
+      --color-iter: #fb7185; --color-arr: #a78bfa; --color-file: #2dd4bf; --color-sub: #fda4af; --color-gfx: #38bdf8;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); --display-scale: 1; --code-line: 20px;
+      --screen-w: 44%; --focus-col-w: 48%; --console-h: 215px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    button, input, select, textarea { font-family: inherit; }
+    a, button, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%; height: 100dvh; overflow: hidden;
+      background-color: var(--bg-dark); color: var(--text);
+      font-family: 'Lexend Giga', system-ui, -apple-system, sans-serif;
+      font-size: calc(12.5px * var(--display-scale));
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    body { display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+    .no-transition { transition: none !important; }
+
+    /* HEADER */
+    header {
+      background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      min-height: calc(44px * var(--display-scale)); padding: calc(5px * var(--display-scale)) calc(8px * var(--display-scale));
+      display: flex; align-items: center; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      white-space: nowrap; gap: calc(4px * var(--display-scale)); user-select: none; z-index: 60; flex-shrink: 0;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    }
+    header::-webkit-scrollbar { height: 4px; }
+    header::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .header-left, .header-group, .header-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .header-gap-divider { flex: 1 0 6px; display: flex; align-items: center; justify-content: center; min-width: 6px; }
+    .header-gap-divider span { width: 1px; height: calc(20px * var(--display-scale)); background: var(--border); display: block; }
+
+    .btn {
+      background: #202024; color: var(--text); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-primary { background: #27272a; border-color: #3f3f46; color: #fff; }
+    .btn-warning { background: rgba(245,158,11,0.14); border-color: var(--warning); color: #fbbf24; }
+    .btn-danger { background: rgba(239,68,68,0.14); border-color: var(--danger); color: #f87171; }
+    .btn-icon { padding: 4px 7px; }
+    .btn.active-toggle, .switch-mode-btn.active { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: #fff; }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled) { background: #fff; border-color: #fff; color: #121212; }
+      .btn-warning:hover:not(:disabled) { background: var(--warning); color: #121212; border-color: var(--warning); }
+      .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
+      .dropdown-content button:hover { background: #27272a; color: #fff; }
+      .palette-item:hover { border-color: #444; background: #27272b; }
+      .palette-add-btn:hover { background: #fff; color: #121212; border-color: #fff; }
+      .block-act-btn:hover { background: #27272a; color: #fff; }
+      .block-act-btn.del:hover { color: #f87171; }
+    }
+    header .btn { min-width: calc(68px * var(--display-scale)); height: calc(29px * var(--display-scale)); padding: 0 calc(8px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); }
+    header #btnPresetMenu { width: calc(104px * var(--display-scale)); height: calc(29px * var(--display-scale)); padding: 0 calc(8px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); justify-content: space-between; }
+    header #btnFileMenu { width: calc(30px * var(--display-scale)); min-width: calc(30px * var(--display-scale)); padding: 0; }
+    .preset-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+    .preset-btn-arrow { font-size: 8px; margin-left: 4px; transition: transform 0.18s var(--ease-smooth); }
+    #presetDropdown.show .preset-btn-arrow { transform: rotate(180deg); }
+
+    .dropdown { position: relative; display: inline-flex; flex-shrink: 0; }
+    .dropdown-content {
+      position: fixed; background: var(--bg-panel); min-width: 195px; max-width: calc(100vw - 16px);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 14px 30px rgba(0,0,0,0.65); z-index: 500;
+      overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none;
+      transform: translate3d(0, -6px, 0) scale(0.98);
+      transition: transform 0.16s var(--ease-smooth), opacity 0.14s ease, visibility 0s linear 0.16s;
+    }
+    .dropdown.show .dropdown-content { visibility: visible; opacity: 1; pointer-events: auto; transform: translate3d(0,0,0) scale(1); transition: transform 0.16s var(--ease-smooth), opacity 0.14s ease, visibility 0s; }
+    .dropdown-content button { width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text); text-align: left; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dropdown-content button.active-preset { background: rgba(255,255,255,0.14); font-weight: 700; }
+    .dropdown-sep { height: 1px; background: var(--border); margin: 2px 0; }
+
+    .speed-slider {
+      display: inline-flex; align-items: center; gap: calc(5px * var(--display-scale));
+      font-size: calc(10.5px * var(--display-scale)); color: var(--text-muted); padding: 0 calc(8px * var(--display-scale));
+      height: calc(29px * var(--display-scale)); border-radius: 6px; background: #18181b; border: 1px solid var(--border);
+    }
+    .speed-slider input { width: calc(40px * var(--display-scale)); accent-color: #fff; cursor: pointer; }
+
+    /* WORKSPACE & RESIZERS */
+    .app-workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    .panel-resizer-v {
+      width: 6px; background: #151518; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+      cursor: col-resize; display: flex; align-items: center; justify-content: center; flex-shrink: 0; user-select: none; touch-action: none; z-index: 30;
+    }
+    .panel-resizer-v::after { content: ''; width: 2px; height: 36px; background: #444; border-radius: 2px; }
+    .panel-resizer-v:hover, .panel-resizer-v.dragging { background: #fff; }
+    .panel-resizer-v:hover::after, .panel-resizer-v.dragging::after { background: #121212; height: 48px; }
+    .panel-resizer-v.hidden { width: 0; border: none; opacity: 0; pointer-events: none; overflow: hidden; }
+
+    .panel-resizer-h {
+      height: 7px; background: #18181b; border-top: 1px solid var(--border); border-bottom: 1px solid #141416;
+      cursor: row-resize; display: flex; align-items: center; justify-content: center; user-select: none; touch-action: none; z-index: 30; flex-shrink: 0;
+    }
+    .panel-resizer-h::after { content: ''; width: 36px; height: 3px; background: #444; border-radius: 2px; }
+    .panel-resizer-h:hover, .panel-resizer-h.dragging { background: #fff; }
+    .panel-resizer-h:hover::after, .panel-resizer-h.dragging::after { background: #121212; width: 50px; }
+    .panel-resizer-h.hidden { height: 0; border: none; opacity: 0; pointer-events: none; overflow: hidden; }
+
+    /* PALETTE */
+    .block-palette-panel { width: 255px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; -webkit-overflow-scrolling: touch; }
+    .panel-top-header {
+      padding: 9px 12px; font-family: 'Lexend Mega', sans-serif; font-weight: 700; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; background: #141416; flex-shrink: 0;
+    }
+    .palette-group { padding: 9px 11px; }
+    .palette-group-title { font-family: 'Lexend Mega', sans-serif; font-size: 9.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.04em; }
+    .palette-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px 6px 11px;
+      font-family: 'JetBrains Mono', monospace; font-size: calc(11px * var(--display-scale)); margin-bottom: 5px;
+      cursor: grab; user-select: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative;
+    }
+    .palette-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px; border-radius: 6px 0 0 6px; }
+    .palette-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .palette-add-btn { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: #18181b; color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .group-comments .palette-group-title { color: var(--color-comment); } .group-comments .palette-item::before { background: var(--color-comment); }
+    .group-var .palette-group-title { color: var(--color-var); } .group-var .palette-item::before { background: var(--color-var); }
+    .group-io .palette-group-title { color: var(--color-io); } .group-io .palette-item::before { background: var(--color-io); }
+    .group-sel .palette-group-title { color: var(--color-sel); } .group-sel .palette-item::before { background: var(--color-sel); }
+    .group-iter .palette-group-title { color: var(--color-iter); } .group-iter .palette-item::before { background: var(--color-iter); }
+    .group-arr .palette-group-title { color: var(--color-arr); } .group-arr .palette-item::before { background: var(--color-arr); }
+    .group-file .palette-group-title { color: var(--color-file); } .group-file .palette-item::before { background: var(--color-file); }
+    .group-sub .palette-group-title { color: var(--color-sub); } .group-sub .palette-item::before { background: var(--color-sub); }
+    .group-gfx .palette-group-title { color: var(--color-gfx); } .group-gfx .palette-item::before { background: var(--color-gfx); }
+
+    /* CENTER WORKSPACE + OUTPUT SCREEN LAYOUT */
+    .center-workspace {
+      flex: 1; min-width: 0; min-height: 0; background: var(--bg-dark);
+      display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto var(--console-h); overflow: hidden;
+    }
+    .editor-container { grid-column: 1; grid-row: 1; min-height: 80px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    #outputScreenResizer { display: none; }
+    #outputScreenPanel { display: none; flex-direction: column; min-width: 120px; min-height: 80px; background: #101012; overflow: hidden; }
+    #consoleResizer { grid-column: 1; grid-row: 2; }
+    .console-panel { grid-column: 1; grid-row: 3; min-height: 75px; min-width: 0; background: #0f0f11; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* 1. Normal mode + Screen OPEN: Screen NEXT TO code, ABOVE console */
+    body.screen-open:not(.focus-mode) .center-workspace {
+      grid-template-columns: 1fr auto var(--screen-w);
+      grid-template-rows: 1fr auto var(--console-h);
+    }
+    body.screen-open:not(.focus-mode) .editor-container { grid-column: 1; grid-row: 1; }
+    body.screen-open:not(.focus-mode) #outputScreenResizer { display: flex; grid-column: 2; grid-row: 1; }
+    body.screen-open:not(.focus-mode) #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; }
+    body.screen-open:not(.focus-mode) #consoleResizer { grid-column: 1 / 4; grid-row: 2; }
+    body.screen-open:not(.focus-mode) .console-panel { grid-column: 1 / 4; grid-row: 3; }
+
+    /* 2. Focus mode */
+    @media (min-width: 861px) {
+      .block-palette-panel, .right-dock { transition: width 0.22s var(--ease-smooth), opacity 0.18s ease; }
+      .block-palette-panel.collapsed, .right-dock.collapsed { width: 0 !important; opacity: 0; pointer-events: none; overflow: hidden; }
+      body.focus-mode .block-palette-panel, body.focus-mode #paletteResizer, body.focus-mode .right-dock, body.focus-mode #rightDockResizer { display: none !important; }
+
+      body.focus-mode:not(.screen-open) .center-workspace { grid-template-columns: 1fr auto var(--focus-col-w); grid-template-rows: 1fr; }
+      body.focus-mode:not(.screen-open) .editor-container { grid-column: 1; grid-row: 1; }
+      body.focus-mode:not(.screen-open) #consoleResizer { grid-column: 2; grid-row: 1; width: 7px; height: 100%; cursor: col-resize; border-top: none; border-bottom: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+      body.focus-mode:not(.screen-open) #consoleResizer::after { width: 3px; height: 36px; }
+      body.focus-mode:not(.screen-open) .console-panel { grid-column: 3; grid-row: 1; height: 100%; }
+
+      /* Focus mode + Screen OPEN: Screen ABOVE console, RIGHT OF code */
+      body.focus-mode.screen-open .center-workspace { grid-template-columns: 1fr auto var(--focus-col-w); grid-template-rows: 1fr auto var(--console-h); }
+      body.focus-mode.screen-open .editor-container { grid-column: 1; grid-row: 1 / 4; }
+      body.focus-mode.screen-open #outputScreenResizer { display: flex; grid-column: 2; grid-row: 1 / 4; }
+      body.focus-mode.screen-open #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; }
+      body.focus-mode.screen-open #consoleResizer { grid-column: 3; grid-row: 2; }
+      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; }
+    }
+
+    /* EDITORS & BLOCKS */
+    .text-editor-wrap { display: flex; flex: 1; height: 100%; background: #121212; overflow: hidden; position: relative; }
+    .line-numbers { width: 48px; background: #0f0f11; color: #55555c; font-family: 'JetBrains Mono', monospace; font-size: calc(11.5px * var(--display-scale)); line-height: var(--code-line); text-align: right; padding: 10px 8px; border-right: 1px solid var(--border); overflow: hidden; flex-shrink: 0; z-index: 2; }
+    .ln-line { height: var(--code-line); line-height: var(--code-line); }
+    .line-num-err { display: inline-block; width: 100%; background: rgba(239,68,68,0.25); color: #fca5a5; font-weight: 700; border-radius: 3px; padding-right: 2px; }
+    .editor-textarea-layer { position: relative; flex: 1; display: flex; overflow: hidden; }
+    .manual-line-overlay { position: absolute; left: 0; right: 0; height: var(--code-line); pointer-events: none; display: none; z-index: 1; transition: top 0.12s var(--ease-smooth); }
+    .manual-line-overlay.exec-line { display: block; background: rgba(255,255,255,0.08); border-left: 3px solid #fff; }
+    .manual-line-overlay.error-line { display: block; background: rgba(239,68,68,0.22); border-left: 3px solid #ef4444; }
+    .code-textarea { position: relative; z-index: 2; flex: 1; background: transparent; color: #f1f1f1; font-family: 'JetBrains Mono', monospace; font-size: calc(13px * var(--display-scale)); line-height: var(--code-line); padding: 10px; border: none; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 4; }
+
+    .block-editor-wrap { flex: 1; padding: 12px; overflow-y: auto; background: #141416; display: none; -webkit-overflow-scrolling: touch; }
+    .logic-stack-header { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .logic-stack-header strong { color: var(--text); }
+    .logic-stack { display: flex; flex-direction: column; gap: 6px; min-height: 220px; padding-bottom: 60px; position: relative; }
+    .logic-stack-empty { border: 2px dashed var(--border); border-radius: 8px; padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 11.5px; }
+
+    @keyframes blockPopIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slotFadeIn { from { opacity: 0; transform: scaleY(0.85); } to { opacity: 1; transform: scaleY(1); } }
+    .stack-block {
+      background: #1c1c20; border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px 7px 11px;
+      color: #fff; font-family: 'JetBrains Mono', monospace; font-size: calc(12px * var(--display-scale));
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px; position: relative;
+      animation: blockPopIn 0.16s var(--ease-smooth);
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .stack-block::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px; border-radius: 7px 0 0 7px; }
+    .stack-block.dragging-source { display: none; }
+    .stack-block.active-exec { box-shadow: 0 0 0 2px #fff; background: #25252a; border-color: #fff; }
+    .stack-block.error-exec { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239,68,68,0.75); background: rgba(127,29,29,0.35) !important; }
+    .stack-block.indent-1 { margin-left: 18px; } .stack-block.indent-2 { margin-left: 36px; }
+    .stack-block.indent-3 { margin-left: 54px; } .stack-block.indent-4 { margin-left: 72px; }
+    .stack-block.io-block::before { background: var(--color-io); } .stack-block.sel-block::before { background: var(--color-sel); }
+    .stack-block.assign-block::before, .stack-block.var-block::before { background: var(--color-var); }
+    .stack-block.iter-block::before { background: var(--color-iter); } .stack-block.arr-block::before { background: var(--color-arr); }
+    .stack-block.file-block::before { background: var(--color-file); } .stack-block.sub-block::before { background: var(--color-sub); }
+    .stack-block.comment-block::before { background: var(--color-comment); } .stack-block.gfx-block::before { background: var(--color-gfx); }
+
+    .drop-slot-placeholder { height: 36px; border-radius: 7px; border: 2px dashed #fff; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; animation: slotFadeIn 0.12s var(--ease-smooth); }
+    .drag-floating-clone { position: fixed; pointer-events: none; z-index: 9999; background: #202024; border: 1px solid #fff; border-radius: 7px; padding: 8px 14px; color: #f1f1f1; font-family: 'JetBrains Mono', monospace; font-size: 12px; box-shadow: 0 14px 32px rgba(0,0,0,0.7); opacity: 0.96; transform: translate3d(-24px, -50%, 0) scale(1.02); max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drag-handle { color: #55555c; cursor: grab; padding: 4px 5px; font-size: 13px; line-height: 1; user-select: none; touch-action: none; border-radius: 4px; }
+    .block-line-num { font-size: 10px; color: #55555c; min-width: 18px; text-align: right; user-select: none; }
+    .block-label { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: calc(11px * var(--display-scale)); white-space: nowrap; }
+    .io-block .block-label { color: #34d399; } .sel-block .block-label { color: #fbbf24; }
+    .assign-block .block-label, .var-block .block-label { color: #60a5fa; } .iter-block .block-label { color: #fb7185; }
+    .arr-block .block-label { color: #a78bfa; } .file-block .block-label { color: #2dd4bf; }
+    .sub-block .block-label { color: #fda4af; } .comment-block .block-label { color: #94a3b8; } .gfx-block .block-label { color: #38bdf8; }
+    input.block-field { background: #111113; border: 1px solid var(--border); color: #f1f5f9; font-family: 'JetBrains Mono', monospace; font-size: calc(11.5px * var(--display-scale)); border-radius: 4px; padding: 4px 6px; outline: none; min-width: 55px; }
+    input.block-field:focus { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+    .block-action-btns { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+    .block-act-btn { background: transparent; border: none; color: #666; cursor: pointer; font-size: 11px; padding: 4px 5px; border-radius: 4px; }
+
+    /* SCREEN CANVAS */
+    .screen-canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; background: #0c0c0e; overflow: auto; position: relative; }
+    .canvas-stack { position: relative; display: inline-flex; max-width: 100%; max-height: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.5); }
+    #outputCanvas, #turtleOverlay { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+    #turtleOverlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+
+    /* CONSOLE */
+    .console-header { padding: 6px 12px; background: #161619; border-bottom: 1px solid var(--border); font-family: 'Lexend Mega', sans-serif; font-size: 10px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; user-select: none; }
+    .status-badge { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: #fff; }
+    .status-badge.waiting { background: rgba(245,158,11,0.2); border-color: var(--warning); color: var(--warning); }
+    .status-badge.paused { background: rgba(168,85,247,0.2); border-color: #c084fc; color: #e9d5ff; }
+    .status-badge.error { background: rgba(239,68,68,0.22); border-color: var(--danger); color: #fca5a5; }
+    .console-output { flex: 1; padding: 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: calc(12px * var(--display-scale)); line-height: calc(18px * var(--display-scale)); overflow-y: auto; white-space: pre-wrap; color: #f1f1f1; }
+    .out-stdout { color: #f1f5f9; } .out-info { color: #71717a; font-style: italic; } .out-warn { color: var(--warning); }
+    .out-err { color: #fca5a5; background: rgba(239,68,68,0.14); border-left: 3px solid #ef4444; padding: 3px 8px; border-radius: 3px; margin: 3px 0; }
+    .out-echo { color: #34d399; font-weight: 600; }
+    .console-input-row { display: flex; align-items: center; background: #161619; border-top: 1px solid var(--border); padding: 6px 10px; gap: 8px; }
+    .console-input { flex: 1; background: #0f0f11; border: 1px solid #333338; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 14px; padding: 5px 8px; border-radius: 6px; outline: none; min-width: 0; }
+    .console-input:focus, .console-input.input-active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.22); }
+    .console-input:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; }
+
+    /* RIGHT DOCK */
+    .right-dock { width: 400px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+    .inspector-section, .catalog-section { display: flex; flex-direction: column; min-height: 0; overflow: hidden; flex: 1; }
+    .inspector-section.collapsed, .catalog-section.collapsed { display: none !important; }
+    .tab-bar { display: flex; background: #141416; border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; flex-shrink: 0; }
+    .tab-btn { padding: 8px 11px; background: transparent; border: none; color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tab-btn.active { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,0.08); }
+    .tab-content { flex: 1; display: none; flex-direction: column; overflow: hidden; min-height: 0; }
+    .tab-content.active { display: flex; }
+    .inspector-table-wrap { flex: 1; overflow: auto; padding: 8px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: calc(11px * var(--display-scale)); }
+    table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+    table.data-table th { background: #1f1f23; font-family: 'Lexend Giga', sans-serif; font-size: 10.5px; position: sticky; top: 0; }
+    table.data-table tr:nth-child(even) { background: #151518; }
+    .python-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #141416; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-muted); }
+    .readonly-code-view { flex: 1; background: #0f0f11; padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: calc(12px * var(--display-scale)); line-height: 1.5; color: #f1f1f1; overflow: auto; white-space: pre; }
+    .flowchart-svg-wrap { flex: 1; background: #121214; overflow: auto; padding: 16px 8px; display: flex; justify-content: center; align-items: flex-start; }
+
+    .catalog-search-bar { padding: 8px 10px; border-bottom: 1px solid var(--border); background: #141416; }
+    .catalog-search-bar input { width: 100%; background: #0f0f11; border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 6px 9px; font-size: 11.5px; outline: none; }
+    .catalog-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .catalog-cat-title { font-family: 'Lexend Mega', sans-serif; font-size: 9.5px; font-weight: 700; text-transform: uppercase; margin: 4px 0 2px; }
+    .catalog-item { background: #1b1b1f; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .catalog-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .catalog-syntax { font-family: 'JetBrains Mono', monospace; color: #60a5fa; font-weight: 600; font-size: calc(11.5px * var(--display-scale)); }
+    .catalog-desc { font-size: calc(11px * var(--display-scale)); color: #d4d4d8; line-height: 1.45; }
+    .catalog-example { background: #0f0f11; border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: calc(10.5px * var(--display-scale)); color: #f1f1f1; white-space: pre-wrap; }
+
+    /* MOBILE DRAWERS */
+    .mobile-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 70; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.22s var(--ease-smooth), visibility 0s linear 0.22s; }
+    .mobile-backdrop.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.22s var(--ease-smooth), visibility 0s; }
+    @media (max-width: 860px) {
+      .panel-resizer-v, #btnFocus { display: none !important; }
+      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.24s var(--ease-smooth), opacity 0.18s ease; }
+      .block-palette-panel.collapsed { transform: translate3d(-105%,0,0); opacity: 0; pointer-events: none; }
+      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.24s var(--ease-smooth), opacity 0.18s ease; }
+      .right-dock.collapsed { transform: translate3d(105%,0,0); opacity: 0; pointer-events: none; }
+      body.screen-open .center-workspace { display: flex !important; flex-direction: column !important; }
+      body.screen-open .editor-container { flex: 1 1 200px !important; min-height: 150px; }
+      body.screen-open #outputScreenResizer { display: none !important; }
+      body.screen-open #outputScreenPanel { display: flex !important; height: 195px !important; border-top: 1px solid var(--border); flex-shrink: 0; }
+      body.screen-open .console-panel { height: 170px !important; flex-shrink: 0; }
+    }
+
+    /* FOOTER */
+    .app-footer {
+      background: var(--bg-panel); border-top: 1px solid var(--border);
+      min-height: calc(44px * var(--display-scale)); padding: calc(5px * var(--display-scale)) calc(10px * var(--display-scale));
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap;
+      overflow-x: auto; overflow-y: hidden; white-space: nowrap; gap: calc(14px * var(--display-scale));
+      font-size: calc(11px * var(--display-scale)); color: var(--text-muted); flex-shrink: 0; z-index: 50;
+    }
+    .app-footer::-webkit-scrollbar { height: 4px; }
+    .app-footer::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .footer-center-info { display: flex; align-items: center; gap: calc(7px * var(--display-scale)); flex-shrink: 0; }
+    .app-footer a { color: #fff; font-weight: 500; }
+    .app-footer-sep { color: #444; }
+    .footer-zoom-controls { display: inline-flex; align-items: center; gap: calc(4px * var(--display-scale)); margin-left: auto; flex-shrink: 0; }
+    .footer-size-btn { width: calc(29px * var(--display-scale)); height: calc(29px * var(--display-scale)); padding: 0; font-size: calc(13px * var(--display-scale)); font-weight: 700; border-radius: 6px; }
+    .app-footer a.footer-home-btn { height: calc(29px * var(--display-scale)); padding: 0 calc(9px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); color: var(--text); border-radius: 6px; }
+    .footer-right-sep { width: 1px; height: calc(20px * var(--display-scale)); background: var(--border); margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <input type="file" id="fileImporter" accept=".py,.txt,.md" style="display: none;" />
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+  <header id="topHeader">
+    <div class="header-left">
+      <button class="btn active-toggle" id="btnToggleLeftPanel">☰ Palette</button>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-group">
+      <div class="dropdown" id="presetDropdown">
+        <button class="btn" id="btnPresetMenu"><span class="preset-btn-label" id="presetBtnLabel">Turtle Demo</span><span class="preset-btn-arrow">▼</span></button>
+        <div class="dropdown-content" id="presetMenuContent"></div>
+      </div>
+      <button class="btn switch-mode-btn" id="btnSwitchBlocks">⊞ Blocks</button>
+      <button class="btn switch-mode-btn active" id="btnSwitchText">✎ Manual</button>
+      <button class="btn" id="btnFormatCode">✦ Format</button>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-group">
+      <button class="btn btn-primary" id="btnRun">▶ Run</button>
+      <button class="btn" id="btnStep">⏭ Step</button>
+      <button class="btn" id="btnSkipIO">⏩ Skip to I/O</button>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-group">
+      <button class="btn" id="btnResetConsole">↺ Reset</button>
+      <button class="btn" id="btnUndo" disabled>↶ Undo</button>
+      <button class="btn btn-danger" id="btnClearCode">✕ Clear</button>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-group">
+      <div class="speed-slider"><span>Speed</span><input type="range" id="speedSlider" min="10" max="600" value="320"></div>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-right">
+      <button class="btn" id="btnToggleScreen" title="Open Output Screen">🖥 Screen</button>
+      <button class="btn" id="btnToggleCatalog">▤ Catalog</button>
+      <button class="btn active-toggle" id="btnToggleRightPanel">◨ Inspectors</button>
+      <button class="btn" id="btnFocus">⛶ Focus</button>
+      <div class="dropdown" id="fileMenuDropdown">
+        <button class="btn" id="btnFileMenu">📁</button>
+        <div class="dropdown-content" id="fileMenuContent">
+          <button id="btnImport">📥 Import (.py / .txt)</button>
+          <div class="dropdown-sep"></div>
+          <button id="btnExportPy">🐍 Export Python (.py)</button>
+          <button id="btnExportTxt">📄 Export Text (.txt)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-workspace">
+    <aside class="block-palette-panel" id="blockPalette">
+      <div class="panel-top-header">
+        <span>Python 3 Palette</span>
+        <button class="btn btn-icon" id="btnCollapsePalette" style="padding:2px 6px; font-size:10px;">◀</button>
+      </div>
+      <div class="palette-group group-comments"><div class="palette-group-title">Comments</div><div class="palette-item" data-code="# comment"><span class="palette-item-text"># ...</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-var"><div class="palette-group-title">Variables</div><div class="palette-item" data-code="x = 0"><span class="palette-item-text">x = 0</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="x += 1"><span class="palette-item-text">x += 1</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-io"><div class="palette-group-title">Input / Output</div><div class="palette-item" data-code='print("Hello")'><span class="palette-item-text">print(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='name = input("Enter: ")'><span class="palette-item-text">input(...)</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-sel"><div class="palette-group-title">Conditionals</div><div class="palette-item" data-code="if x > 0:"><span class="palette-item-text">if ...:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="elif x == 0:"><span class="palette-item-text">elif ...:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="else:"><span class="palette-item-text">else:</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-iter"><div class="palette-group-title">Loops</div><div class="palette-item" data-code="for i in range(1, 6):"><span class="palette-item-text">for i in range(...):</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="while count > 0:"><span class="palette-item-text">while ...:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="break"><span class="palette-item-text">break</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-arr"><div class="palette-group-title">Lists & Dicts</div><div class="palette-item" data-code="items = [1, 2, 3]"><span class="palette-item-text">items = [...]</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="items.append(4)"><span class="palette-item-text">.append(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='data = {"key": "val"}'><span class="palette-item-text">data = {...}</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-file"><div class="palette-group-title">File Handling</div><div class="palette-item" data-code='with open("data.txt", "w") as f:'><span class="palette-item-text">with open(...) as f:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='    f.write("hello\n")'><span class="palette-item-text">f.write(...)</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-sub"><div class="palette-group-title">Functions</div><div class="palette-item" data-code="def greet(name):"><span class="palette-item-text">def ...(...):</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="    return value"><span class="palette-item-text">return ...</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-gfx"><div class="palette-group-title">Output Screen (Turtle)</div><div class="palette-item" data-code="import turtle"><span class="palette-item-text">import turtle</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='turtle.color("#38bdf8")'><span class="palette-item-text">turtle.color(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="turtle.forward(80)"><span class="palette-item-text">turtle.forward(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="turtle.right(90)"><span class="palette-item-text">turtle.right(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="turtle.circle(40)"><span class="palette-item-text">turtle.circle(...)</span><button type="button" class="palette-add-btn">+</button></div></div>
+    </aside>
+
+    <div class="panel-resizer-v" id="paletteResizer"></div>
+
+    <main class="center-workspace" id="centerWorkspace">
+      <div class="editor-container" id="editorContainer">
+        <div class="text-editor-wrap" id="textEditorWrap">
+          <div class="line-numbers" id="lineNumbers">1</div>
+          <div class="editor-textarea-layer">
+            <div class="manual-line-overlay" id="manualLineOverlay"></div>
+            <textarea class="code-textarea" id="codeTextarea" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="block-editor-wrap" id="blockEditorWrap">
+          <div class="logic-stack-header">
+            <span><strong>LOGIC STACK</strong> — Drag <strong>⋮⋮</strong> or any block from Palette</span>
+            <button class="btn" id="btnMobileAddBlock" style="padding:2px 8px; font-size:11px;">+ Palette</button>
+          </div>
+          <div class="logic-stack" id="logicStack"></div>
+        </div>
+      </div>
+
+      <div class="panel-resizer-v" id="outputScreenResizer"></div>
+
+      <section id="outputScreenPanel">
+        <div class="panel-top-header">
+          <span>OUTPUT SCREEN (TURTLE)</span>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button class="btn btn-icon" id="btnToggleGrid" style="height:22px; font-size:10px;">Grid</button>
+            <button class="btn btn-icon" id="btnClearCanvas" style="height:22px; font-size:10px;">Clear</button>
+            <button class="btn btn-icon" id="btnCloseScreen" style="height:22px; font-size:10px;">✕</button>
+          </div>
+        </div>
+        <div class="screen-canvas-wrap">
+          <div class="canvas-stack">
+            <canvas id="outputCanvas" width="480" height="360"></canvas>
+            <canvas id="turtleOverlay" width="480" height="360"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <div class="panel-resizer-h" id="consoleResizer"></div>
+
+      <div class="console-panel" id="consolePanel">
+        <div class="console-header">
+          <div style="display:flex; align-items:center; gap:8px;"><span>CONSOLE / PYTHON 3 I/O</span><span class="status-badge" id="runStatusBadge">READY</span></div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button class="btn btn-icon" id="btnConsoleExpand" style="padding:2px 6px; font-size:10px;">▲</button>
+            <button class="btn btn-icon" id="btnConsoleShrink" style="padding:2px 6px; font-size:10px;">▼</button>
+            <button class="btn btn-icon" id="btnConsoleResetSize" style="padding:2px 6px; font-size:10px;">↺</button>
+          </div>
+        </div>
+        <div class="console-output" id="consoleOutput"></div>
+        <div class="console-input-row">
+          <span style="color:var(--accent); font-family:'JetBrains Mono'; font-weight:bold;">&gt;&gt;&gt;</span>
+          <input type="text" class="console-input" id="consoleInput" placeholder="Awaiting input()..." disabled />
+          <button class="btn btn-primary" id="btnSubmitInput" disabled>Submit ⏎</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="panel-resizer-v" id="rightDockResizer"></div>
+
+    <aside class="right-dock" id="rightDock">
+      <section class="inspector-section" id="inspectorSection">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tabMemory">Memory</button>
+          <button class="tab-btn" data-tab="tabArrays">Collections</button>
+          <button class="tab-btn" data-tab="tabTrace">Trace</button>
+          <button class="tab-btn" data-tab="tabPseudo">Pseudocode</button>
+          <button class="tab-btn" data-tab="tabFlowchart">Flowchart</button>
+          <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; padding:2px 6px; font-size:10px;">▶</button>
+        </div>
+        <div class="tab-content active" id="tabMemory">
+          <div class="inspector-table-wrap"><table class="data-table"><thead><tr><th>Identifier</th><th>Type</th><th>Value</th></tr></thead><tbody id="memoryTableBody"><tr><td colspan="3" style="text-align:center; color:#64748b;">No variables defined</td></tr></tbody></table></div>
+        </div>
+        <div class="tab-content" id="tabArrays">
+          <div class="inspector-table-wrap" id="arraysContainer"><div style="color:#64748b; padding:12px; text-align:center;">No lists, dicts, or virtual files yet</div></div>
+        </div>
+        <div class="tab-content" id="tabTrace">
+          <div class="inspector-table-wrap" id="traceWrap"><table class="data-table"><thead><tr><th>Line</th><th>Statement</th><th>State / Changes</th><th>Output</th></tr></thead><tbody id="traceTableBody"><tr><td colspan="4" style="text-align:center; color:#64748b;">Run or step to record trace</td></tr></tbody></table></div>
+        </div>
+        <div class="tab-content" id="tabPseudo">
+          <div class="python-toolbar"><span>Auto-transpiled Cambridge Pseudocode</span><button class="btn" id="btnCopyPseudo" style="padding:2px 7px; font-size:10.5px;">📋 Copy</button></div>
+          <div class="readonly-code-view" id="pseudoCodeView"></div>
+        </div>
+        <div class="tab-content" id="tabFlowchart">
+          <div class="flowchart-svg-wrap"><svg id="flowchartSvg" width="360" height="400"></svg></div>
+        </div>
+      </section>
+
+      <div class="panel-resizer-h hidden" id="rightSplitResizer"></div>
+
+      <section class="catalog-section collapsed" id="catalogSection">
+        <div class="panel-top-header"><span>Python 3 Catalog</span><button class="btn btn-icon" id="btnCollapseCatalog" style="padding:2px 6px; font-size:10px;">✕</button></div>
+        <div class="catalog-search-bar"><input type="text" id="catalogSearch" placeholder="Search Python commands, syntax, turtle..."></div>
+        <div class="catalog-body" id="catalogBody"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-center-info">
+      <span>Made by Knight (Eques)</span>
+      <span class="app-footer-sep">•</span>
+      <a href="https://github.com/Knight-abc123/Yet-Another-Psuedo-Runner" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <span class="footer-zoom-controls">
+      <button type="button" class="btn footer-size-btn" id="btnZoomOut" title="Decrease size">-</button>
+      <button type="button" class="btn footer-size-btn" id="btnZoomIn" title="Increase size">+</button>
+      <span class="footer-right-sep" aria-hidden="true"></span>
+      <a href="mailto:knight.eg@tuta.io?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
+      <a href="/pseudo" class="btn footer-home-btn">Pseudo</a>
+      <a href="/" class="btn footer-home-btn">Home</a>
+    </span>
+  </footer>
+
+  <script>
+    const CODE_PRESETS = [
+      { id: 'demo', name: 'Turtle & Python Demo', code: `# Python 3 + Output Screen Demo
+import turtle
+
+name = input("Enter your name: ")
+print(f"Hello, {name}! Drawing star on Output Screen...")
+
+colors = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#fb7185"]
+turtle.pensize(3)
+for i in range(5):
+    turtle.color(colors[i])
+    turtle.forward(90)
+    turtle.right(144)
+
+scores = [85, 92, 78, 95]
+scores.append(88)
+print("Scores:", scores)
+print("Average:", round(sum(scores) / len(scores), 1))` },
+      { id: 'blank', name: 'Blank canvas', code: '' },
+      { id: 'spiral', name: 'Rainbow Spiral', code: `import turtle
+colors = ["#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#a78bfa"]
+turtle.pensize(2)
+for i in range(24):
+    turtle.color(colors[i % 5])
+    turtle.forward(12 + i * 5)
+    turtle.right(62)` },
+      { id: 'search', name: 'Linear Search (List)', code: `names = ["Ali", "Sara", "Omar", "Lina", "Zaid"]
+target = input("Search name: ")
+found = False
+for i in range(len(names)):
+    if names[i] == target:
+        print(f"Found {target} at index {i}")
+        found = True
+        break
+if not found:
+    print(f"{target} not found")` },
+      { id: 'dict', name: 'Dictionary Counter', code: `word = "mississippi"
+counts = {}
+for ch in word:
+    if ch in counts:
+        counts[ch] += 1
+    else:
+        counts[ch] = 1
+print("Counts:", counts)` },
+      { id: 'func', name: 'Recursion (Factorial)', code: `def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+num = int(input("Enter integer: "))
+print(f"{num}! = {factorial(num)}")` },
+      { id: 'files', name: 'Virtual File I/O', code: `with open("notes.txt", "w") as f:
+    f.write("First line\\n")
+    f.write("Second line\\n")
+
+with open("notes.txt", "r") as f:
+    for line in f.readlines():
+        print("[FILE]", line)` }
+    ];
+
+    const CATALOG_DATA = [
+      { category: 'Comments', color: 'var(--color-comment)', items: [{ syntax: '# ...', insertCode: '# ', def: 'Single-line comment ignored during execution.', example: '# Calculate total' }] },
+      { category: 'Variables', color: 'var(--color-var)', items: [
+        { syntax: 'x = value', insertCode: 'x = 0', def: 'Assigns a value to a variable.', example: 'count = 10\nname = "Ali"' },
+        { syntax: 'x += 1', insertCode: 'x += 1', def: 'Augmented assignment (+=, -=, *=, /=, //=, %=).', example: 'total += price' }
+      ]},
+      { category: 'Input / Output', color: 'var(--color-io)', items: [
+        { syntax: 'print(...)', insertCode: 'print()', def: 'Outputs text, variables, or f-strings to the console.', example: 'print(f"Hello {name}")' },
+        { syntax: 'x = input(...)', insertCode: 'x = input("Enter: ")', def: 'Pauses for console input (cast with int() or float() for math).', example: 'n = int(input("Number: "))' }
+      ]},
+      { category: 'Conditionals', color: 'var(--color-sel)', items: [
+        { syntax: 'if cond:', insertCode: 'if x > 0:', def: 'Runs indented block if condition is True.', example: 'if score >= 50:\n    print("Pass")' },
+        { syntax: 'elif cond:', insertCode: 'elif x == 0:', def: 'Checks another condition when previous ones were False.', example: 'elif score >= 40:\n    print("Retake")' },
+        { syntax: 'else:', insertCode: 'else:', def: 'Fallback branch when all prior conditions were False.', example: 'else:\n    print("Fail")' }
+      ]},
+      { category: 'Loops', color: 'var(--color-iter)', items: [
+        { syntax: 'for i in range(a, b):', insertCode: 'for i in range(1, 6):', def: 'Loops over numbers from a up to b-1.', example: 'for i in range(1, 6):\n    print(i)' },
+        { syntax: 'while cond:', insertCode: 'while count > 0:', def: 'Repeats while condition remains True.', example: 'while n > 0:\n    n -= 1' },
+        { syntax: 'break / continue', insertCode: 'break', def: 'Exits loop early or skips to next iteration.', example: 'if found: break' }
+      ]},
+      { category: 'Lists & Dicts', color: 'var(--color-arr)', items: [
+        { syntax: 'items = [1, 2, 3]', insertCode: 'items = []', def: 'Dynamic Python list.', example: 'nums = [10, 20]\nnums.append(30)' },
+        { syntax: 'data = {"k": "v"}', insertCode: 'data = {}', def: 'Key-value dictionary.', example: 'counts["a"] = 1' }
+      ]},
+      { category: 'Functions', color: 'var(--color-sub)', items: [
+        { syntax: 'def name(args):', insertCode: 'def greet(name):', def: 'Defines a reusable Python function.', example: 'def sq(n):\n    return n * n' },
+        { syntax: 'return val', insertCode: '    return value', def: 'Returns a value from a function.', example: 'return total' }
+      ]},
+      { category: 'Output Screen (Turtle)', color: 'var(--color-gfx)', items: [
+        { syntax: 'turtle.forward(d)', insertCode: 'turtle.forward(80)', def: 'Moves turtle forward drawing on the Output Screen.', example: 'turtle.forward(100)' },
+        { syntax: 'turtle.right(deg)', insertCode: 'turtle.right(90)', def: 'Turns turtle right/left by degrees.', example: 'turtle.right(90)' },
+        { syntax: 'turtle.color(hex)', insertCode: 'turtle.color("#38bdf8")', def: 'Changes turtle pen color.', example: 'turtle.color("#34d399")' },
+        { syntax: 'turtle.circle(r)', insertCode: 'turtle.circle(40)', def: 'Draws a circle with radius r.', example: 'turtle.circle(50)' }
+      ]}
+    ];
+
+    const state = {
+      mode: 'manual', focus: false, screenOpen: false, paletteOpen: true, inspectorsOpen: true, catalogOpen: false,
+      speed: 320, activeTab: 'tabMemory',
+      sizes: { paletteWidth: 255, rightDockWidth: 390, screenPct: 44, inspectorSplitRatio: 0.52, consoleHeight: 215, displayScale: 1 },
+      running: false, paused: false, skipToIO: false, executionId: 0, pc: 0, lines: [], program: null,
+      env: {}, files: {}, loopStack: [], traceHistory: [], pendingInputResolver: null, errorLineIdx: -1, execLineIdx: -1
+    };
+
+    const $ = id => document.getElementById(id);
+    const codeTextarea = $('codeTextarea'), lineNumbers = $('lineNumbers'), manualLineOverlay = $('manualLineOverlay');
+    const blockPalette = $('blockPalette'), paletteResizer = $('paletteResizer'), rightDock = $('rightDock'), rightDockResizer = $('rightDockResizer');
+    const inspectorSection = $('inspectorSection'), catalogSection = $('catalogSection'), rightSplitResizer = $('rightSplitResizer');
+    const centerWorkspace = $('centerWorkspace'), consolePanel = $('consolePanel'), consoleResizer = $('consoleResizer');
+    const outputScreenResizer = $('outputScreenResizer'), consoleOutput = $('consoleOutput'), consoleInput = $('consoleInput'), btnSubmitInput = $('btnSubmitInput');
+    const logicStack = $('logicStack'), mobileBackdrop = $('mobileBackdrop');
+
+    const isMobile = () => window.innerWidth <= 860;
+    const getLineH = () => Math.round(20 * state.sizes.displayScale);
+    const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    // --- UNDO STACK ---
+    const undo = { stack: [], cur: '', restoring: false };
+    function pushUndo(val) {
+      if (undo.restoring || val === undo.cur) return;
+      undo.stack.push(undo.cur); if (undo.stack.length > 80) undo.stack.shift();
+      undo.cur = val; $('btnUndo').disabled = !undo.stack.length;
+    }
+    $('btnUndo').onclick = () => {
+      if (!undo.stack.length) return;
+      undo.restoring = true; undo.cur = undo.stack.pop();
+      codeTextarea.value = undo.cur; clearErrors(); syncAll();
+      if (state.mode === 'block') renderTextToBlocks(undo.cur);
+      $('btnUndo').disabled = !undo.stack.length; undo.restoring = false;
+    };
+
+    // --- SCALE & LAYOUT ---
+    function applyScale() {
+      const sc = Math.max(0.8, Math.min(1.5, Number(state.sizes.displayScale.toFixed(2))));
+      state.sizes.displayScale = sc;
+      const lh = getLineH();
+      document.documentElement.style.setProperty('--display-scale', sc);
+      document.documentElement.style.setProperty('--code-line', lh + 'px');
+      codeTextarea.style.lineHeight = lh + 'px'; lineNumbers.style.lineHeight = lh + 'px'; manualLineOverlay.style.height = lh + 'px';
+      $('btnZoomOut').disabled = sc <= 0.8; $('btnZoomIn').disabled = sc >= 1.5;
+      syncOverlay();
+    }
+    $('btnZoomOut').onclick = () => { state.sizes.displayScale -= 0.1; applyScale(); };
+    $('btnZoomIn').onclick = () => { state.sizes.displayScale += 0.1; applyScale(); };
+
+    function syncPanels() {
+      blockPalette.classList.toggle('collapsed', !state.paletteOpen);
+      paletteResizer.classList.toggle('hidden', !state.paletteOpen);
+      $('btnToggleLeftPanel').classList.toggle('active-toggle', state.paletteOpen);
+
+      const rOpen = state.inspectorsOpen || state.catalogOpen;
+      rightDock.classList.toggle('collapsed', !rOpen);
+      rightDockResizer.classList.toggle('hidden', !rOpen);
+      inspectorSection.classList.toggle('collapsed', !state.inspectorsOpen);
+      catalogSection.classList.toggle('collapsed', !state.catalogOpen);
+      $('btnToggleRightPanel').classList.toggle('active-toggle', state.inspectorsOpen);
+      $('btnToggleCatalog').classList.toggle('active-toggle', state.catalogOpen);
+
+      const both = state.inspectorsOpen && state.catalogOpen;
+      rightSplitResizer.classList.toggle('hidden', !both);
+      if (both) { inspectorSection.style.flex = `0 0 ${state.sizes.inspectorSplitRatio * 100}%`; catalogSection.style.flex = '1 1 auto'; }
+      else { inspectorSection.style.flex = '1 1 auto'; catalogSection.style.flex = '1 1 auto'; }
+
+      document.body.classList.toggle('screen-open', state.screenOpen);
+      $('btnToggleScreen').classList.toggle('active-toggle', state.screenOpen);
+      document.body.classList.toggle('focus-mode', state.focus && !isMobile());
+      $('btnFocus').classList.toggle('active-toggle', state.focus && !isMobile());
+      mobileBackdrop.classList.toggle('active', isMobile() && (state.paletteOpen || rOpen));
+    }
+
+    $('btnToggleLeftPanel').onclick = () => { if (isMobile()) { state.inspectorsOpen = state.catalogOpen = false; } if (!state.paletteOpen && state.focus) state.focus = false; state.paletteOpen = !state.paletteOpen; syncPanels(); };
+    $('btnCollapsePalette').onclick = () => { state.paletteOpen = false; syncPanels(); };
+    $('btnMobileAddBlock').onclick = () => { state.paletteOpen = true; syncPanels(); };
+    $('btnToggleRightPanel').onclick = () => { if (isMobile()) state.paletteOpen = false; if (!state.inspectorsOpen && state.focus) state.focus = false; state.inspectorsOpen = !state.inspectorsOpen; syncPanels(); };
+    $('btnCollapseInspectors').onclick = () => { state.inspectorsOpen = false; syncPanels(); };
+    $('btnToggleCatalog').onclick = () => { if (isMobile()) state.paletteOpen = false; if (!state.catalogOpen && state.focus) state.focus = false; state.catalogOpen = !state.catalogOpen; syncPanels(); };
+    $('btnCollapseCatalog').onclick = () => { state.catalogOpen = false; syncPanels(); };
+    $('btnToggleScreen').onclick = () => { state.screenOpen = !state.screenOpen; syncPanels(); };
+    $('btnCloseScreen').onclick = () => { state.screenOpen = false; syncPanels(); };
+    $('btnFocus').onclick = () => { if (!isMobile()) { state.focus = !state.focus; syncPanels(); } };
+    mobileBackdrop.onclick = () => { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); };
+
+    // --- POINTER-CAPTURED RESIZERS ---
+    function makeResizer(el, onDrag) {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
+        document.body.classList.add('no-transition'); document.body.style.userSelect = 'none';
+        const move = ev => onDrag(ev);
+        const up = ev => {
+          el.classList.remove('dragging'); try { el.releasePointerCapture(ev.pointerId); } catch(_){}
+          document.body.classList.remove('no-transition'); document.body.style.userSelect = '';
+          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        };
+        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      });
+    }
+    makeResizer(paletteResizer, e => {
+      const w = e.clientX;
+      if (w < 110) { state.paletteOpen = false; syncPanels(); return; }
+      blockPalette.style.width = Math.min(440, w) + 'px';
+    });
+    makeResizer(rightDockResizer, e => {
+      const w = window.innerWidth - e.clientX;
+      if (w < 130) { state.inspectorsOpen = state.catalogOpen = false; syncPanels(); return; }
+      rightDock.style.width = Math.min(680, w) + 'px';
+    });
+    makeResizer(rightSplitResizer, e => {
+      const r = rightDock.getBoundingClientRect();
+      const ratio = Math.max(0.15, Math.min(0.85, (e.clientY - r.top) / r.height));
+      state.sizes.inspectorSplitRatio = ratio; inspectorSection.style.flex = `0 0 ${ratio * 100}%`;
+    });
+    makeResizer(outputScreenResizer, e => {
+      const ws = centerWorkspace.getBoundingClientRect();
+      const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
+      document.documentElement.style.setProperty('--screen-w', pct + '%');
+      document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+    });
+    makeResizer(consoleResizer, e => {
+      const ws = centerWorkspace.getBoundingClientRect();
+      if (state.focus && !state.screenOpen && !isMobile()) {
+        const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
+        document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+      } else {
+        const h = Math.max(75, Math.min(ws.height * 0.78, Math.round(ws.bottom - e.clientY)));
+        document.documentElement.style.setProperty('--console-h', h + 'px');
+      }
+    });
+    $('btnConsoleExpand').onclick = () => document.documentElement.style.setProperty('--console-h', Math.round(centerWorkspace.clientHeight * 0.55) + 'px');
+    $('btnConsoleShrink').onclick = () => document.documentElement.style.setProperty('--console-h', '95px');
+    $('btnConsoleResetSize').onclick = () => document.documentElement.style.setProperty('--console-h', '215px');
+
+    // --- PYTHON BLOCKS & DRAG-AND-DROP ---
+    function classifyPy(raw) {
+      const t = raw.trim();
+      if (t.startsWith('#')) return { cls: 'comment-block', badge: '#', kind: 'COMMENT' };
+      if (/^print\b/.test(t)) return { cls: 'io-block', badge: 'PRINT', kind: 'TEXT' };
+      if (/^[a-zA-Z_]\w*\s*=\s*(?:(?:int|float)\(\s*)?input\b/.test(t)) return { cls: 'io-block', badge: 'INPUT', kind: 'TEXT' };
+      if (/^if\b/.test(t)) return { cls: 'sel-block', badge: 'IF', kind: 'TEXT' };
+      if (/^elif\b/.test(t)) return { cls: 'sel-block', badge: 'ELIF', kind: 'TEXT' };
+      if (/^else\s*:/.test(t)) return { cls: 'sel-block', badge: 'ELSE', kind: 'TEXT' };
+      if (/^for\b/.test(t)) return { cls: 'iter-block', badge: 'FOR', kind: 'TEXT' };
+      if (/^while\b/.test(t)) return { cls: 'iter-block', badge: 'WHILE', kind: 'TEXT' };
+      if (/^(break|continue)$/.test(t)) return { cls: 'iter-block', badge: t.toUpperCase(), kind: 'KEYWORD' };
+      if (/^def\b/.test(t)) return { cls: 'sub-block', badge: 'DEF', kind: 'TEXT' };
+      if (/^return\b/.test(t)) return { cls: 'sub-block', badge: 'RETURN', kind: 'TEXT' };
+      if (/^(import\s+turtle|turtle\.)/.test(t)) return { cls: 'gfx-block', badge: 'TURTLE', kind: 'TEXT' };
+      if (/^with\s+open\b|\.write\(|\.read/.test(t)) return { cls: 'file-block', badge: 'FILE', kind: 'TEXT' };
+      if (/(\[.*\]|\.append\(|\{.*\})/.test(t)) return { cls: 'arr-block', badge: 'DATA', kind: 'TEXT' };
+      if (/^[a-zA-Z_]\w*\s*(\+=|-=|\*=|\/=|\/\/=|%=|=)/.test(t)) return { cls: 'assign-block', badge: 'VAR', kind: 'TEXT' };
+      return { cls: 'var-block', badge: 'PY', kind: 'TEXT' };
+    }
+
+    function createPyBlock(rawLine, lineIdx) {
+      const indCount = Math.min(4, Math.floor((rawLine.match(/^(\s*)/)[1].length) / 4));
+      const trimmed = rawLine.trim();
+      const info = classifyPy(trimmed);
+      const b = document.createElement('div');
+      b.className = `stack-block ${info.cls}` + (indCount > 0 ? ` indent-${indCount}` : '');
+      b.dataset.lineIdx = lineIdx; b.dataset.indent = indCount; b.dataset.kind = info.kind;
+
+      b.innerHTML = `
+        <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+        <span class="block-line-num">${lineIdx + 1}</span>
+        <span class="block-label">${info.badge}</span>
+        <input type="text" class="block-field" style="flex:1" value="${esc(trimmed)}" ${info.kind === 'KEYWORD' ? 'readonly' : ''} />
+        <div class="block-action-btns">
+          <button type="button" class="block-act-btn btn-out" title="Outdent">◁</button>
+          <button type="button" class="block-act-btn btn-in" title="Indent">▷</button>
+          <button type="button" class="block-act-btn btn-up" title="Up">▲</button>
+          <button type="button" class="block-act-btn btn-dn" title="Down">▼</button>
+          <button type="button" class="block-act-btn del" title="Delete">✕</button>
+        </div>`;
+
+      b.querySelector('input').oninput = () => { clearErrors(); syncBlocksToText(false); };
+      b.querySelector('.btn-out').onclick = () => { b.dataset.indent = Math.max(0, Number(b.dataset.indent) - 1); syncBlocksToText(true); };
+      b.querySelector('.btn-in').onclick = () => { b.dataset.indent = Math.min(4, Number(b.dataset.indent) + 1); syncBlocksToText(true); };
+      b.querySelector('.btn-up').onclick = () => { if (b.previousElementSibling?.classList.contains('stack-block')) { logicStack.insertBefore(b, b.previousElementSibling); syncBlocksToText(true); } };
+      b.querySelector('.btn-dn').onclick = () => { if (b.nextElementSibling?.classList.contains('stack-block')) { logicStack.insertBefore(b.nextElementSibling, b); syncBlocksToText(true); } };
+      b.querySelector('.del').onclick = () => { b.remove(); syncBlocksToText(true); };
+
+      attachPointerDrag(b.querySelector('.drag-handle'), 'reorder', '', b);
+      return b;
+    }
+
+    function renderTextToBlocks(txt) {
+      logicStack.innerHTML = '';
+      const arr = txt.split('\n');
+      let count = 0;
+      arr.forEach((line, idx) => {
+        if (!line.trim()) return;
+        logicStack.appendChild(createPyBlock(line, idx));
+        count++;
+      });
+      if (!count) logicStack.innerHTML = '<div class="logic-stack-empty">No blocks yet. Drag or tap <strong>+</strong> from the Palette!</div>';
+      applyHighlights();
+    }
+
+    function syncBlocksToText(reRender = false) {
+      const blocks = Array.from(logicStack.querySelectorAll(':scope > .stack-block'));
+      const lines = blocks.map(b => '    '.repeat(Number(b.dataset.indent || 0)) + b.querySelector('input').value.trim());
+      const out = lines.join('\n');
+      pushUndo(out); codeTextarea.value = out; syncAll();
+      if (reRender) renderTextToBlocks(out);
+    }
+
+    const pDrag = { active: false, clone: null, ph: null, src: null };
+    function attachPointerDrag(trigger, mode, code, srcBlock) {
+      trigger.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (mode === 'palette' && isMobile() && e.pointerType === 'touch') return;
+        const sx = e.clientX, sy = e.clientY;
+        let started = false;
+        const move = ev => {
+          if (!started) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            started = true; pDrag.active = true; pDrag.src = srcBlock;
+            if (mode === 'palette' && isMobile()) { state.paletteOpen = false; syncPanels(); }
+            pDrag.ph = document.createElement('div'); pDrag.ph.className = 'drop-slot-placeholder'; pDrag.ph.textContent = 'Drop block here';
+            if (mode === 'reorder' && srcBlock) { logicStack.insertBefore(pDrag.ph, srcBlock); srcBlock.classList.add('dragging-source'); }
+            pDrag.clone = document.createElement('div'); pDrag.clone.className = 'drag-floating-clone';
+            pDrag.clone.textContent = mode === 'palette' ? code : (srcBlock.querySelector('input')?.value || 'Block');
+            document.body.appendChild(pDrag.clone);
+          }
+          ev.preventDefault();
+          pDrag.clone.style.left = ev.clientX + 'px'; pDrag.clone.style.top = ev.clientY + 'px';
+          const blocks = Array.from(logicStack.querySelectorAll(':scope > .stack-block')).filter(x => x !== srcBlock);
+          let placed = false;
+          for (const b of blocks) {
+            const r = b.getBoundingClientRect();
+            if (ev.clientY < r.top + r.height / 2) { logicStack.insertBefore(pDrag.ph, b); placed = true; break; }
+          }
+          if (!placed) logicStack.appendChild(pDrag.ph);
+        };
+        const end = () => {
+          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+          if (!started) return;
+          if (pDrag.ph && pDrag.ph.parentNode) {
+            if (mode === 'palette') {
+              if (state.mode === 'manual') insertCode(code);
+              else { const nb = createPyBlock(code, 0); logicStack.insertBefore(nb, pDrag.ph); }
+            } else if (srcBlock) {
+              srcBlock.classList.remove('dragging-source'); logicStack.insertBefore(srcBlock, pDrag.ph);
+            }
+          } else if (srcBlock) srcBlock.classList.remove('dragging-source');
+          pDrag.ph?.remove(); pDrag.clone?.remove(); pDrag.active = false;
+          if (state.mode === 'block') syncBlocksToText(true);
+        };
+        window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      });
+    }
+
+    document.querySelectorAll('.palette-item').forEach(item => {
+      const code = item.dataset.code;
+      item.querySelector('.palette-add-btn').onclick = (e) => { e.stopPropagation(); insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } };
+      attachPointerDrag(item, 'palette', code, null);
+      item.onclick = (e) => { if (!e.target.closest('.palette-add-btn') && !pDrag.active) { insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } } };
+    });
+
+    function insertCode(code) {
+      clearErrors();
+      if (state.mode === 'manual') {
+        const s = codeTextarea.selectionStart ?? codeTextarea.value.length;
+        const v = codeTextarea.value;
+        const needNL = s > 0 && v[s - 1] !== '\n' ? '\n' : '';
+        codeTextarea.value = v.slice(0, s) + needNL + code + '\n' + v.slice(s);
+        pushUndo(codeTextarea.value); syncAll();
+      } else {
+        logicStack.querySelector('.logic-stack-empty')?.remove();
+        logicStack.appendChild(createPyBlock(code, logicStack.children.length));
+        syncBlocksToText(true);
+      }
+    }
+
+    $('btnSwitchBlocks').onclick = () => { state.mode = 'block'; $('btnSwitchBlocks').classList.add('active'); $('btnSwitchText').classList.remove('active'); $('textEditorWrap').style.display = 'none'; $('blockEditorWrap').style.display = 'block'; renderTextToBlocks(codeTextarea.value); };
+    $('btnSwitchText').onclick = () => { if (state.mode === 'block') syncBlocksToText(false); state.mode = 'manual'; $('btnSwitchText').classList.add('active'); $('btnSwitchBlocks').classList.remove('active'); $('textEditorWrap').style.display = 'flex'; $('blockEditorWrap').style.display = 'none'; applyHighlights(); };
+    $('btnFormatCode').onclick = () => {
+      if (state.mode === 'block') syncBlocksToText(false);
+      let ind = 0;
+      const out = codeTextarea.value.split('\n').map(r => {
+        const t = r.trim(); if (!t) return '';
+        if (/^(elif\b|else\b)/.test(t)) ind = Math.max(0, ind - 1);
+        const line = '    '.repeat(ind) + t;
+        if (t.endsWith(':') && !t.startsWith('#')) ind++;
+        return line;
+      }).join('\n');
+      pushUndo(out); codeTextarea.value = out; syncAll();
+      if (state.mode === 'block') renderTextToBlocks(out);
+    };
+
+    // --- CANVAS TURTLE OUTPUT SCREEN ---
+    const outCanvas = $('outputCanvas'), outCtx = outCanvas.getContext('2d');
+    const ovCanvas = $('turtleOverlay'), ovCtx = ovCanvas.getContext('2d');
+    let showGrid = false;
+    const turtle = { x: 240, y: 180, angle: 0, penDown: true, color: '#ffffff', fillColor: '#38bdf8', size: 2, bg: '#111113', filling: false, poly: [] };
+
+    function drawTurtleCursor() {
+      ovCtx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
+      ovCtx.save(); ovCtx.translate(turtle.x, turtle.y); ovCtx.rotate(turtle.angle * Math.PI / 180);
+      ovCtx.beginPath(); ovCtx.moveTo(8, 0); ovCtx.lineTo(-6, -5); ovCtx.lineTo(-3, 0); ovCtx.lineTo(-6, 5); ovCtx.closePath();
+      ovCtx.fillStyle = turtle.color; ovCtx.fill(); ovCtx.restore();
+    }
+    function resetScreen() {
+      turtle.x = outCanvas.width / 2; turtle.y = outCanvas.height / 2; turtle.angle = 0;
+      turtle.penDown = true; turtle.color = '#ffffff'; turtle.size = 2; turtle.filling = false; turtle.poly = [];
+      outCtx.fillStyle = turtle.bg; outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      if (showGrid) {
+        outCtx.strokeStyle = '#222226'; outCtx.lineWidth = 1;
+        for (let x = 0; x <= outCanvas.width; x += 40) { outCtx.beginPath(); outCtx.moveTo(x, 0); outCtx.lineTo(x, outCanvas.height); outCtx.stroke(); }
+        for (let y = 0; y <= outCanvas.height; y += 40) { outCtx.beginPath(); outCtx.moveTo(0, y); outCtx.lineTo(outCanvas.width, y); outCtx.stroke(); }
+      }
+      drawTurtleCursor();
+    }
+    function openScreen() { if (!state.screenOpen) { state.screenOpen = true; syncPanels(); } }
+    $('btnClearCanvas').onclick = resetScreen;
+    $('btnToggleGrid').onclick = () => { showGrid = !showGrid; $('btnToggleGrid').classList.toggle('active-toggle', showGrid); resetScreen(); };
+
+    const PY_TURTLE = {
+      color: (c, f) => { turtle.color = c; if (f) turtle.fillColor = f; },
+      pencolor: c => { turtle.color = c; }, fillcolor: c => { turtle.fillColor = c; },
+      pensize: w => { turtle.size = Number(w); }, width: w => { turtle.size = Number(w); },
+      bgcolor: c => { turtle.bg = c; resetScreen(); },
+      clear: () => resetScreen(),
+      penup: () => { turtle.penDown = false; }, pu: () => { turtle.penDown = false; },
+      pendown: () => { turtle.penDown = true; }, pd: () => { turtle.penDown = true; },
+      begin_fill: () => { turtle.filling = true; turtle.poly = [[turtle.x, turtle.y]]; },
+      end_fill: () => {
+        if (turtle.filling && turtle.poly.length > 2) {
+          outCtx.fillStyle = turtle.fillColor; outCtx.beginPath();
+          turtle.poly.forEach((pt, idx) => idx === 0 ? outCtx.moveTo(pt[0], pt[1]) : outCtx.lineTo(pt[0], pt[1]));
+          outCtx.closePath(); outCtx.fill();
+        }
+        turtle.filling = false; turtle.poly = [];
+      },
+      forward: d => {
+        openScreen(); const rad = turtle.angle * Math.PI / 180;
+        const nx = turtle.x + Math.cos(rad) * Number(d), ny = turtle.y + Math.sin(rad) * Number(d);
+        if (turtle.penDown) {
+          outCtx.strokeStyle = turtle.color; outCtx.lineWidth = turtle.size; outCtx.lineCap = 'round';
+          outCtx.beginPath(); outCtx.moveTo(turtle.x, turtle.y); outCtx.lineTo(nx, ny); outCtx.stroke();
+        }
+        turtle.x = nx; turtle.y = ny; if (turtle.filling) turtle.poly.push([nx, ny]);
+        drawTurtleCursor();
+      },
+      fd: d => PY_TURTLE.forward(d),
+      backward: d => PY_TURTLE.forward(-Number(d)), bk: d => PY_TURTLE.forward(-Number(d)),
+      right: a => { turtle.angle += Number(a); drawTurtleCursor(); }, rt: a => PY_TURTLE.right(a),
+      left: a => { turtle.angle -= Number(a); drawTurtleCursor(); }, lt: a => PY_TURTLE.left(a),
+      setheading: a => { turtle.angle = -Number(a); drawTurtleCursor(); }, seth: a => PY_TURTLE.setheading(a),
+      home: () => PY_TURTLE.goto(0, 0),
+      goto: (x, y) => {
+        openScreen(); const nx = outCanvas.width / 2 + Number(x), ny = outCanvas.height / 2 - Number(y);
+        if (turtle.penDown) {
+          outCtx.strokeStyle = turtle.color; outCtx.lineWidth = turtle.size;
+          outCtx.beginPath(); outCtx.moveTo(turtle.x, turtle.y); outCtx.lineTo(nx, ny); outCtx.stroke();
+        }
+        turtle.x = nx; turtle.y = ny; if (turtle.filling) turtle.poly.push([nx, ny]);
+        drawTurtleCursor();
+      },
+      circle: r => {
+        openScreen(); outCtx.strokeStyle = turtle.color; outCtx.lineWidth = turtle.size;
+        outCtx.beginPath(); outCtx.arc(turtle.x, turtle.y, Math.abs(Number(r)), 0, Math.PI * 2); outCtx.stroke();
+      },
+      dot: (sz = 6, col) => {
+        openScreen(); outCtx.fillStyle = col || turtle.color;
+        outCtx.beginPath(); outCtx.arc(turtle.x, turtle.y, Number(sz) / 2, 0, Math.PI * 2); outCtx.fill();
+      },
+      Turtle: () => PY_TURTLE
+    };
+
+    // --- PYTHON 3 INTERPRETER ---
+    const PY_BUILTINS = {
+      len: x => Array.isArray(x) || typeof x === 'string' ? x.length : (x && typeof x === 'object' ? Object.keys(x).length : 0),
+      int: x => Math.trunc(Number(x)), float: x => Number(x), str: x => String(x), bool: x => Boolean(x),
+      abs: x => Math.abs(x), round: (x, d = 0) => Number(Number(x).toFixed(Number(d))),
+      min: (...a) => Math.min(...(Array.isArray(a[0]) ? a[0] : a)), max: (...a) => Math.max(...(Array.isArray(a[0]) ? a[0] : a)),
+      sum: a => a.reduce((s, v) => s + Number(v), 0),
+      range: (a, b, s = 1) => { const r = [], start = b === undefined ? 0 : a, stop = b === undefined ? a : b; for (let i = start; s > 0 ? i < stop : i > stop; i += s) r.push(i); return r; },
+      sorted: a => [...a].sort((x, y) => x - y),
+      list: x => Array.isArray(x) ? [...x] : (typeof x === 'string' ? x.split('') : Object.keys(x)),
+      ord: c => String(c).charCodeAt(0), chr: n => String.fromCharCode(n),
+      enumerate: a => a.map((v, i) => [i, v]),
+      __in: (a, b) => Array.isArray(b) || typeof b === 'string' ? b.includes(a) : (b && typeof b === 'object' ? Object.prototype.hasOwnProperty.call(b, a) : false),
+      __idx: (obj, i) => (Array.isArray(obj) || typeof obj === 'string') && i < 0 ? obj[obj.length + i] : obj[i]
+    };
+
+    function getIndent(line) { return (line.match(/^(\s*)/) || ['', ''])[1].length; }
+    function compilePython(lines) {
+      const jumpMap = {}, funcs = {}, stack = [];
+      const closeBlocks = (curInd, endLine, isBranch = false) => {
+        while (stack.length) {
+          const top = stack[stack.length - 1];
+          if (isBranch && top.type === 'IF' && curInd === top.indent) break;
+          if (curInd <= top.indent) {
+            stack.pop();
+            if (top.type === 'IF') {
+              const chain = [...top.branches, ...(top.elsePC !== null ? [top.elsePC] : []), endLine];
+              for (let k = 0; k < chain.length - 1; k++) jumpMap[chain[k]] = { nextOnFalse: chain[k + 1], endPC: endLine };
+            } else if (top.type === 'DEF') {
+              funcs[top.name] = { ...top, endPC: endLine };
+              jumpMap[top.headerPC] = { endPC: endLine };
+            } else {
+              jumpMap[top.headerPC] = { endPC: endLine };
+            }
+          } else break;
+        }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim();
+        if (!t || t.startsWith('#')) continue;
+        const ind = getIndent(lines[i]);
+        closeBlocks(ind, i, /^(elif\b|else\s*:)/.test(t));
+
+        const defM = t.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*:/);
+        if (defM) stack.push({ type: 'DEF', indent: ind, headerPC: i, name: defM[1], params: defM[2].split(',').map(s => s.trim()).filter(Boolean) });
+        else if (/^if\s+(.+):$/.test(t)) stack.push({ type: 'IF', indent: ind, branches: [i], elsePC: null });
+        else if (/^elif\s+(.+):$/.test(t)) { const top = stack[stack.length - 1]; if (top?.type === 'IF') top.branches.push(i); else throw makeErr('elif without matching if', i); }
+        else if (/^else\s*:$/.test(t)) { const top = stack[stack.length - 1]; if (top?.type === 'IF') top.elsePC = i; else throw makeErr('else without matching if', i); }
+        else if (/^(for|while|with)\s+(.+):$/.test(t)) stack.push({ type: 'BLK', indent: ind, headerPC: i });
+      }
+      closeBlocks(-1, lines.length, false);
+      return { jumpMap, funcs };
+    }
+
+    function evalPyExpr(exprStr, scope) {
+      const strs = [];
+      let s = exprStr.trim();
+      // Preserve f-strings and normal strings cleanly
+      s = s.replace(/f(["'])(.*?)\1/g, (_, q, body) => {
+        const tmpl = '`' + body.replace(/`/g, '\\`').replace(/\{([^}]+)\}/g, '${$1}') + '`';
+        strs.push(tmpl); return `__S${strs.length - 1}__`;
+      });
+      s = s.replace(/(["'])(?:\\.|[^\\])*?\1/g, m => { strs.push(m); return `__S${strs.length - 1}__`; });
+
+      s = s.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null')
+           .replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\s+in\b/g, ' __NOT_IN__ ')
+           .replace(/\bnot\s+/g, '!').replace(/\.upper\(\)/g, '.toUpperCase()').replace(/\.lower\(\)/g, '.toLowerCase()')
+           .replace(/\.strip\(\)/g, '.trim()').replace(/\.startswith\(/g, '.startsWith(').replace(/\.endswith\(/g, '.endsWith(')
+           .replace(/\/\//g, '/').replace(/([a-zA-Z_]\w*)\s+__NOT_IN__\s+([a-zA-Z_]\w*)/g, '!__B.__in($1,$2)')
+           .replace(/\b([a-zA-Z_]\w*)\s+in\s+([a-zA-Z_]\w*)/g, '__B.__in($1,$2)');
+
+      s = s.replace(/__S(\d+)__/g, (_, i) => strs[Number(i)]);
+      const ctxScope = { ...PY_BUILTINS, turtle: PY_TURTLE, math: Math, ...scope };
+      if (state.program?.funcs) {
+        for (const fn of Object.keys(state.program.funcs)) ctxScope[fn] = (...a) => runPyFuncSync(state.program.funcs[fn], a);
+      }
+      const hadFloor = exprStr.includes('//');
+      const keys = Object.keys(ctxScope);
+      const res = new Function('__B', ...keys, `"use strict"; return (${s});`)(PY_BUILTINS, ...keys.map(k => ctxScope[k]));
+      return hadFloor && typeof res === 'number' ? Math.trunc(res) : res;
+    }
+
+    function runPyFuncSync(fnDef, args, depth = 0) {
+      if (depth > 80) throw new Error('Maximum recursion depth exceeded');
+      const saved = { ...state.env };
+      fnDef.params.forEach((p, idx) => { state.env[p] = args[idx]; });
+      let lpc = fnDef.headerPC + 1, steps = 0, ret = null;
+      while (lpc < fnDef.endPC && steps++ < 4000) {
+        const t = state.lines[lpc].trim();
+        if (!t || t.startsWith('#')) { lpc++; continue; }
+        const retM = t.match(/^return(?:\s+(.+))?$/);
+        if (retM) { ret = retM[1] ? evalPyExpr(retM[1], state.env) : null; break; }
+        const ifM = t.match(/^if\s+(.+):$/);
+        if (ifM) { lpc = evalPyExpr(ifM[1], state.env) ? lpc + 1 : state.program.jumpMap[lpc].nextOnFalse; continue; }
+        if (/^(elif|else)/.test(t)) { lpc = state.program.jumpMap[lpc].endPC; continue; }
+        const asgM = t.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+        if (asgM) state.env[asgM[1]] = evalPyExpr(asgM[2], state.env);
+        lpc++;
+      }
+      state.env = saved;
+      return ret;
+    }
+
+    function makeErr(msg, idx) { const e = new Error(msg); e.lineIdx = idx; return e; }
+    function logConsole(txt, cls = 'stdout') {
+      const d = document.createElement('div'); d.className = `out-${cls}`; d.textContent = txt;
+      consoleOutput.appendChild(d); consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+    function setStatus(txt, cls = '') { $('runStatusBadge').textContent = txt; $('runStatusBadge').className = `status-badge ${cls}`.trim(); }
+    function clearErrors() { if (state.errorLineIdx !== -1) { state.errorLineIdx = -1; applyHighlights(); } }
+    function syncOverlay() {
+      const idx = state.errorLineIdx >= 0 ? state.errorLineIdx : state.execLineIdx;
+      if (idx < 0) { manualLineOverlay.className = 'manual-line-overlay'; return; }
+      const lh = getLineH();
+      manualLineOverlay.className = 'manual-line-overlay ' + (state.errorLineIdx >= 0 ? 'error-line' : 'exec-line');
+      manualLineOverlay.style.top = `${10 + idx * lh - codeTextarea.scrollTop}px`;
+    }
+    function applyHighlights() {
+      const total = Math.max(1, codeTextarea.value.split('\n').length);
+      lineNumbers.innerHTML = Array.from({ length: total }, (_, i) =>
+        `<div class="ln-line">${i === state.errorLineIdx ? `<span class="line-num-err">✕ ${i+1}</span>` : i === state.execLineIdx ? `<b style="color:#fff">▶ ${i+1}</b>` : i+1}</div>`
+      ).join('');
+      syncOverlay();
+      logicStack.querySelectorAll('.stack-block').forEach(el => {
+        const li = Number(el.dataset.lineIdx);
+        el.classList.toggle('active-exec', state.errorLineIdx < 0 && state.execLineIdx === li);
+        el.classList.toggle('error-exec', state.errorLineIdx === li);
+      });
+    }
+
+    function waitInput(prompt, id) {
+      if (prompt) logConsole(prompt, 'stdout');
+      return new Promise((res, rej) => {
+        state.pendingInputResolver = v => id === state.executionId ? res(v) : rej(new Error('__ABORT__'));
+        consoleInput.disabled = false; btnSubmitInput.disabled = false;
+        consoleInput.placeholder = prompt || 'Enter input...'; consoleInput.classList.add('input-active');
+        setStatus('INPUT', 'waiting'); setTimeout(() => consoleInput.focus(), 20);
+      });
+    }
+    btnSubmitInput.onclick = () => {
+      if (!state.pendingInputResolver) return;
+      const v = consoleInput.value; consoleInput.value = '';
+      consoleInput.disabled = true; btnSubmitInput.disabled = true; consoleInput.classList.remove('input-active');
+      logConsole('>>> ' + v, 'echo');
+      const r = state.pendingInputResolver; state.pendingInputResolver = null; r(v);
+    };
+    consoleInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); btnSubmitInput.click(); } };
+
+    async function stepPython(execId) {
+      if (!state.program) { state.lines = codeTextarea.value.split('\n'); state.program = compilePython(state.lines); }
+
+      // Check implicit Python loop endings
+      while (state.loopStack.length && state.pc >= state.loopStack[state.loopStack.length - 1].endPC) {
+        const top = state.loopStack[state.loopStack.length - 1];
+        if (top.kind === 'FOR') {
+          top.idx++;
+          if (top.idx < top.items.length) { state.env[top.varName] = top.items[top.idx]; state.pc = top.headerPC + 1; break; }
+          else state.loopStack.pop();
+        } else if (top.kind === 'WHILE') {
+          if (evalPyExpr(top.cond, state.env)) { state.pc = top.headerPC + 1; break; }
+          else state.loopStack.pop();
+        }
+      }
+
+      if (state.pc >= state.lines.length) {
+        logConsole('— Execution finished —', 'info');
+        state.running = state.paused = state.skipToIO = false;
+        setStatus('FINISHED'); $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary';
+        state.execLineIdx = -1; applyHighlights(); return false;
+      }
+
+      const cur = state.pc, t = state.lines[cur].trim();
+      state.execLineIdx = cur; applyHighlights();
+      if (!t || t.startsWith('#') || /^(?:import|from)\s+/.test(t)) { state.pc++; return { io: false }; }
+      if (/^def\s+/.test(t)) { state.pc = state.program.jumpMap[cur].endPC; return { io: false }; }
+
+      let isIO = false, outStr = '', chg = '';
+
+      const inpM = t.match(/^([a-zA-Z_]\w*)\s*=\s*(?:(int|float)\(\s*)?input\(([^)]*)\)\s*\)?$/);
+      if (inpM) {
+        isIO = true;
+        const prompt = inpM[3].trim() ? String(evalPyExpr(inpM[3], state.env)) : '';
+        let val = await waitInput(prompt, execId);
+        if (inpM[2] === 'int') val = parseInt(val, 10) || 0;
+        else if (inpM[2] === 'float') val = parseFloat(val) || 0;
+        state.env[inpM[1]] = val; chg = `${inpM[1]}=${JSON.stringify(val)}`;
+        setStatus('RUNNING'); state.pc++;
+      } else if (/^print\((.*)\)$/.test(t)) {
+        isIO = true;
+        const inner = t.match(/^print\((.*)\)$/)[1];
+        const parts = inner.trim() ? evalPyExpr(`[${inner}]`, state.env) : [''];
+        outStr = parts.map(p => typeof p === 'object' && p !== null ? JSON.stringify(p) : String(p)).join(' ');
+        logConsole(outStr, 'stdout'); state.pc++;
+      } else if (/^if\s+(.+):$/.test(t)) {
+        const cond = Boolean(evalPyExpr(t.match(/^if\s+(.+):$/)[1], state.env));
+        chg = `if -> ${cond}`; state.pc = cond ? cur + 1 : state.program.jumpMap[cur].nextOnFalse;
+      } else if (/^elif\s+(.+):$/.test(t)) {
+        state.pc = state.program.jumpMap[cur].endPC;
+      } else if (/^else\s*:$/.test(t)) {
+        state.pc = state.program.jumpMap[cur].endPC;
+      } else if (/^for\s+([a-zA-Z_]\w*)\s+in\s+(.+):$/.test(t)) {
+        const m = t.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+(.+):$/);
+        const raw = evalPyExpr(m[2], state.env);
+        const items = typeof raw === 'string' ? raw.split('') : (Array.isArray(raw) ? raw : Object.keys(raw));
+        const endPC = state.program.jumpMap[cur].endPC;
+        if (items.length) {
+          state.env[m[1]] = items[0]; chg = `${m[1]}=${JSON.stringify(items[0])}`;
+          state.loopStack.push({ kind: 'FOR', varName: m[1], items, idx: 0, headerPC: cur, endPC });
+          state.pc = cur + 1;
+        } else state.pc = endPC;
+      } else if (/^while\s+(.+):$/.test(t)) {
+        const cond = t.match(/^while\s+(.+):$/)[1];
+        const endPC = state.program.jumpMap[cur].endPC;
+        if (evalPyExpr(cond, state.env)) { state.loopStack.push({ kind: 'WHILE', cond, headerPC: cur, endPC }); state.pc = cur + 1; }
+        else state.pc = endPC;
+      } else if (/^break$/.test(t)) {
+        const top = state.loopStack.pop(); state.pc = top ? top.endPC : cur + 1;
+      } else if (/^continue$/.test(t)) {
+        const top = state.loopStack[state.loopStack.length - 1]; state.pc = top ? top.endPC : cur + 1;
+      } else if (/^with\s+open\((.+)\)\s+as\s+([a-zA-Z_]\w*):$/.test(t)) {
+        const m = t.match(/^with\s+open\((.+)\)\s+as\s+([a-zA-Z_]\w*):$/);
+        const args = evalPyExpr(`[${m[1]}]`, state.env);
+        const fname = String(args[0]), fmode = String(args[1] || 'r');
+        if (fmode === 'w' || !state.files[fname]) state.files[fname] = { mode: fmode, lines: [], cursor: 0, open: true };
+        else { state.files[fname].mode = fmode; state.files[fname].open = true; if (fmode === 'r') state.files[fname].cursor = 0; }
+        state.env[m[2]] = {
+          write: txt => { state.files[fname].lines.push(...String(txt).replace(/\n$/, '').split('\n')); },
+          readlines: () => state.files[fname].lines,
+          read: () => state.files[fname].lines.join('\n')
+        };
+        chg = `open(${fname}, ${fmode})`; state.pc++;
+      } else if (/^([a-zA-Z_]\w*)\.append\((.+)\)$/.test(t)) {
+        const m = t.match(/^([a-zA-Z_]\w*)\.append\((.+)\)$/);
+        const val = evalPyExpr(m[2], state.env);
+        state.env[m[1]].push(val); chg = `${m[1]}.append(${JSON.stringify(val)})`; state.pc++;
+      } else if (/^([a-zA-Z_]\w*)\[([^\]]+)\]\s*(\+=|-=|=)\s*(.+)$/.test(t)) {
+        const m = t.match(/^([a-zA-Z_]\w*)\[([^\]]+)\]\s*(\+=|-=|=)\s*(.+)$/);
+        const key = evalPyExpr(m[2], state.env), val = evalPyExpr(m[4], state.env);
+        if (m[3] === '+=') state.env[m[1]][key] = (state.env[m[1]][key] || 0) + val;
+        else if (m[3] === '-=') state.env[m[1]][key] = (state.env[m[1]][key] || 0) - val;
+        else state.env[m[1]][key] = val;
+        chg = `${m[1]}[${JSON.stringify(key)}]=${JSON.stringify(state.env[m[1]][key])}`; state.pc++;
+      } else if (/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|\/\/=|%=|=)\s*(.+)$/.test(t)) {
+        const m = t.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|\/\/=|%=|=)\s*(.+)$/);
+        const val = evalPyExpr(m[3], state.env);
+        if (m[2] === '=') state.env[m[1]] = val;
+        else if (m[2] === '+=') state.env[m[1]] += val;
+        else if (m[2] === '-=') state.env[m[1]] -= val;
+        else if (m[2] === '*=') state.env[m[1]] *= val;
+        else if (m[2] === '/=') state.env[m[1]] /= val;
+        else if (m[2] === '//=') state.env[m[1]] = Math.trunc(state.env[m[1]] / val);
+        else if (m[2] === '%=') state.env[m[1]] %= val;
+        chg = `${m[1]}=${JSON.stringify(state.env[m[1]])}`; state.pc++;
+      } else {
+        if (/^turtle\./.test(t)) isIO = true;
+        evalPyExpr(t, state.env); chg = t; state.pc++;
+      }
+
+      // Fix elif/else entry if jumped straight to it via nextOnFalse
+      if (state.pc < state.lines.length) {
+        const nxt = state.lines[state.pc].trim();
+        if (/^elif\s+(.+):$/.test(nxt) && state.pc !== cur + 1) {
+          const cond = Boolean(evalPyExpr(nxt.match(/^elif\s+(.+):$/)[1], state.env));
+          state.pc = cond ? state.pc + 1 : state.program.jumpMap[state.pc].nextOnFalse;
+        } else if (/^else\s*:$/.test(nxt) && state.pc !== cur + 1) {
+          state.pc = state.pc + 1;
+        }
+      }
+
+      state.traceHistory.push({ line: cur + 1, stmt: t, chg, out: outStr });
+      renderInspectors();
+      return { io: isIO };
+    }
+
+    function renderInspectors() {
+      const keys = Object.keys(state.env).filter(k => typeof state.env[k]?.write !== 'function');
+      $('memoryTableBody').innerHTML = keys.length ? keys.map(k => {
+        const v = state.env[k];
+        const tp = v === null ? 'NoneType' : Array.isArray(v) ? 'list' : typeof v === 'object' ? 'dict' : typeof v === 'number' ? (Number.isInteger(v) ? 'int' : 'float') : typeof v === 'boolean' ? 'bool' : 'str';
+        return `<tr><td style="font-weight:600">${esc(k)}</td><td style="color:#a78bfa">${tp}</td><td>${esc(JSON.stringify(v))}</td></tr>`;
+      }).join('') : '<tr><td colspan="3" style="text-align:center;color:#64748b;">No variables defined</td></tr>';
+
+      const cols = keys.filter(k => typeof state.env[k] === 'object' && state.env[k] !== null);
+      const fNames = Object.keys(state.files);
+      let colHtml = '';
+      cols.forEach(k => {
+        const rows = Array.isArray(state.env[k]) ? state.env[k].map((v, i) => `<tr><td style="color:#fff">[${i}]</td><td>${esc(JSON.stringify(v))}</td></tr>`).join('')
+          : Object.entries(state.env[k]).map(([ek, ev]) => `<tr><td style="color:#fff">${esc(JSON.stringify(ek))}</td><td>${esc(JSON.stringify(ev))}</td></tr>`).join('');
+        colHtml += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:700;color:#a78bfa;margin-bottom:4px;">${esc(k)}</div><table class="data-table"><thead><tr><th>Index/Key</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      });
+      fNames.forEach(fn => {
+        colHtml += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:700;color:#2dd4bf;margin-bottom:4px;">FILE "${esc(fn)}"</div><div class="catalog-example">${esc(state.files[fn].lines.join('\n') || '(empty)')}</div></div>`;
+      });
+      $('arraysContainer').innerHTML = colHtml || '<div style="color:#64748b;padding:12px;text-align:center;">No lists, dicts, or virtual files yet</div>';
+
+      $('traceTableBody').innerHTML = state.traceHistory.slice(-60).map(r => `<tr><td style="font-weight:700">${r.line}</td><td>${esc(r.stmt)}</td><td style="color:#fbbf24">${esc(r.chg)}</td><td style="color:#34d399">${esc(r.out)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b;">Run or step to record trace</td></tr>';
+      $('traceWrap').scrollTop = $('traceWrap').scrollHeight;
+    }
+
+    function toPseudocode(txt) {
+      return txt.split('\n').map(l => {
+        const ind = (l.match(/^(\s*)/)[1] || '').replace(/    /g, '  ');
+        let t = l.trim(); if (!t) return '';
+        if (t.startsWith('#')) return ind + '// ' + t.slice(1).trim();
+        t = t.replace(/^print\((.*)\)$/, 'OUTPUT $1').replace(/^([a-zA-Z_]\w*)\s*=\s*(?:(?:int|float)\(\s*)?input\(.*\)\s*\)?$/, 'INPUT $1')
+             .replace(/^if\s+(.+):$/, 'IF $1 THEN').replace(/^elif\s+(.+):$/, 'ELSEIF $1 THEN').replace(/^else\s*:$/, 'ELSE')
+             .replace(/^while\s+(.+):$/, 'WHILE $1 DO').replace(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(([^)]+)\):$/, 'FOR $1 <- $2')
+             .replace(/^def\s+(.+):$/, 'FUNCTION $1').replace(/^return\s+(.+)$/, 'RETURN $1').replace(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/, '$1 <- $2');
+        return ind + t;
+      }).join('\n');
+    }
+
+    function renderFlowchart() {
+      const svg = $('flowchartSvg'); svg.innerHTML = '';
+      const nodes = codeTextarea.value.split('\n').map((r, i) => ({ t: r.trim(), i })).filter(x => x.t && !x.t.startsWith('#'));
+      if (!nodes.length) { svg.setAttribute('height', '100'); svg.innerHTML = '<text x="180" y="50" fill="#64748b" font-size="12" text-anchor="middle">Write Python code to view flowchart</text>'; return; }
+      let y = 20;
+      const draw = (txt, bg, border, active, err) => {
+        const d = txt.length > 26 ? txt.slice(0, 24) + '…' : txt;
+        svg.innerHTML += `<rect x="80" y="${y}" width="200" height="32" rx="6" fill="${err ? '#7f1d1d' : bg}" stroke="${err ? '#ef4444' : active ? '#fff' : border}" stroke-width="${active||err ? 2.5 : 1.5}"/><text x="180" y="${y+20}" fill="#fff" font-size="10" font-family="JetBrains Mono" text-anchor="middle">${esc(d)}</text>`;
+        y += 52;
+      };
+      draw('START', '#3b0764', '#a855f7', false, false);
+      nodes.forEach(n => {
+        const isCond = /^(if|elif|while|for)\b/.test(n.t), isIO = /^(print|input)\b/.test(n.t);
+        draw(n.t, isCond ? '#78350f' : isIO ? '#064e3b' : '#1e293b', isCond ? '#fbbf24' : isIO ? '#34d399' : '#60a5fa', n.i === state.execLineIdx, n.i === state.errorLineIdx);
+      });
+      draw('END', '#3b0764', '#c084fc', false, false);
+      svg.setAttribute('height', String(y + 20));
+    }
+
+    function syncAll() { $('pseudoCodeView').textContent = toPseudocode(codeTextarea.value); renderFlowchart(); applyHighlights(); }
+
+    function resetAll(clearCon = false) {
+      state.executionId++; state.running = state.paused = state.skipToIO = false; state.pc = 0; state.program = null;
+      state.env = {}; state.files = {}; state.loopStack = []; state.traceHistory = []; state.pendingInputResolver = null;
+      state.errorLineIdx = state.execLineIdx = -1;
+      if (clearCon) consoleOutput.innerHTML = '';
+      consoleInput.disabled = btnSubmitInput.disabled = true; consoleInput.value = ''; consoleInput.classList.remove('input-active');
+      setStatus('READY'); $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary';
+      resetScreen(); renderInspectors(); syncAll();
+    }
+
+    async function runLoop(id) {
+      while (state.running && !state.paused && id === state.executionId) {
+        try {
+          const r = await stepPython(id);
+          if (!r) break;
+          if (state.skipToIO && r.io) { state.paused = true; state.skipToIO = false; setStatus('PAUSED (I/O)', 'paused'); $('btnRun').textContent = '▶ Resume'; break; }
+          if (!state.skipToIO) await new Promise(res => setTimeout(res, Math.max(10, 610 - state.speed)));
+        } catch (err) {
+          if (err.message !== '__ABORT__') {
+            state.errorLineIdx = Number.isInteger(err.lineIdx) ? err.lineIdx : state.pc;
+            logConsole(`Error (Line ${state.errorLineIdx + 1}): ${err.message}`, 'err');
+            setStatus('ERROR', 'error'); applyHighlights();
+          }
+          state.running = state.paused = false; $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary'; break;
+        }
+      }
+    }
+
+    $('btnRun').onclick = () => {
+      if (state.mode === 'block') syncBlocksToText(false);
+      if (state.running && !state.paused) { state.paused = true; setStatus('PAUSED', 'paused'); $('btnRun').textContent = '▶ Resume'; return; }
+      if (state.running && state.paused) { state.paused = false; setStatus('RUNNING'); $('btnRun').textContent = '⏸ Pause'; $('btnRun').className = 'btn btn-warning'; runLoop(state.executionId); return; }
+      resetAll(false); state.running = true; setStatus('RUNNING'); $('btnRun').textContent = '⏸ Pause'; $('btnRun').className = 'btn btn-warning'; runLoop(state.executionId);
+    };
+    $('btnStep').onclick = async () => {
+      if (state.mode === 'block') syncBlocksToText(false);
+      if (!state.running) { resetAll(false); state.running = true; state.paused = true; }
+      setStatus('STEP', 'paused');
+      try { await stepPython(state.executionId); } catch (e) { logConsole(`Error (Line ${state.pc + 1}): ${e.message}`, 'err'); setStatus('ERROR', 'error'); }
+    };
+    $('btnSkipIO').onclick = () => { state.skipToIO = true; if (!state.running || state.paused) { state.paused = false; if (!state.running) { resetAll(false); state.running = true; } $('btnRun').textContent = '⏸ Pause'; runLoop(state.executionId); } };
+    $('btnResetConsole').onclick = () => resetAll(true);
+    $('btnClearCode').onclick = () => { pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
+    $('speedSlider').oninput = e => state.speed = Number(e.target.value);
+
+    // --- TABS, CATALOG, PRESETS, FILES ---
+    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+    });
+    $('btnCopyPseudo').onclick = () => navigator.clipboard?.writeText($('pseudoCodeView').textContent);
+
+    function renderCatalog(q = '') {
+      const lq = q.trim().toLowerCase(); let h = '';
+      CATALOG_DATA.forEach(g => {
+        const m = g.items.filter(i => !lq || g.category.toLowerCase().includes(lq) || i.syntax.toLowerCase().includes(lq) || i.def.toLowerCase().includes(lq));
+        if (!m.length) return;
+        h += `<div class="catalog-cat-title" style="color:${g.color}">${esc(g.category)}</div>`;
+        m.forEach(i => {
+          h += `<div class="catalog-item" style="border-left-color:${g.color}"><div class="catalog-item-head"><span class="catalog-syntax">${esc(i.syntax)}</span><button type="button" class="btn" data-ins="${esc(i.insertCode)}" style="padding:2px 7px;font-size:10.5px">+ Insert</button></div><div class="catalog-desc">${esc(i.def)}</div><div class="catalog-example">${esc(i.example)}</div></div>`;
+        });
+      });
+      $('catalogBody').innerHTML = h || '<div style="color:#64748b;text-align:center;padding:14px;">No matches found</div>';
+      $('catalogBody').querySelectorAll('button[data-ins]').forEach(b => b.onclick = () => insertCode(b.dataset.ins));
+    }
+    $('catalogSearch').oninput = e => renderCatalog(e.target.value);
+
+    $('presetMenuContent').innerHTML = CODE_PRESETS.map(p => `<button data-id="${p.id}"><span>${esc(p.name)}</span></button>`).join('');
+    $('presetMenuContent').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const p = CODE_PRESETS.find(x => x.id === b.dataset.id);
+      $('presetDropdown').classList.remove('show');
+      resetAll(true); pushUndo(p.code); codeTextarea.value = p.code; $('presetBtnLabel').textContent = p.name;
+      syncAll(); if (state.mode === 'block') renderTextToBlocks(p.code);
+    });
+    $('btnPresetMenu').onclick = e => {
+      e.stopPropagation(); $('fileMenuDropdown').classList.remove('show');
+      const r = $('btnPresetMenu').getBoundingClientRect(); $('presetMenuContent').style.top = (r.bottom + 5) + 'px'; $('presetMenuContent').style.left = r.left + 'px';
+      $('presetDropdown').classList.toggle('show');
+    };
+    $('btnFileMenu').onclick = e => {
+      e.stopPropagation(); $('presetDropdown').classList.remove('show');
+      const r = $('btnFileMenu').getBoundingClientRect(); $('fileMenuContent').style.top = (r.bottom + 5) + 'px'; $('fileMenuContent').style.left = Math.max(8, r.right - 195) + 'px';
+      $('fileMenuDropdown').classList.toggle('show');
+    };
+    window.addEventListener('click', () => { $('presetDropdown').classList.remove('show'); $('fileMenuDropdown').classList.remove('show'); });
+    $('btnImport').onclick = () => $('fileImporter').click();
+    $('fileImporter').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader(); rd.onload = ev => { pushUndo(ev.target.result); codeTextarea.value = ev.target.result; resetAll(false); if (state.mode === 'block') renderTextToBlocks(codeTextarea.value); }; rd.readAsText(f);
+    };
+    const dl = (t, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = n; a.click(); };
+    $('btnExportPy').onclick = () => dl(codeTextarea.value, 'main.py');
+    $('btnExportTxt').onclick = () => dl(codeTextarea.value, 'python_code.txt');
+
+    codeTextarea.oninput = () => { clearErrors(); pushUndo(codeTextarea.value); syncAll(); };
+    codeTextarea.onscroll = () => { lineNumbers.scrollTop = codeTextarea.scrollTop; syncOverlay(); };
+    codeTextarea.onkeydown = e => {
+      if (e.key === 'Tab') { e.preventDefault(); const s = codeTextarea.selectionStart; codeTextarea.value = codeTextarea.value.slice(0, s) + '    ' + codeTextarea.value.slice(codeTextarea.selectionEnd); codeTextarea.selectionStart = codeTextarea.selectionEnd = s + 4; }
+    };
+
+    if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; }
+    codeTextarea.value = CODE_PRESETS[0].code; undo.cur = codeTextarea.value;
+    applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
+  </script>
+</body>
+</html>

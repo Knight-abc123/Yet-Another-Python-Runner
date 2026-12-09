@@ -1,0 +1,3 @@
+- Initial release of Python 3 IDE
+- Offline execution core with Turtle graphics screen
+- Block palette, manual editor, and Material You support
