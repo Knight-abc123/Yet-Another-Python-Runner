@@ -33,43 +33,7 @@
     a { color: inherit; text-decoration: none; }
     .no-transition, .no-transition * { transition: none !important; }
 
-    /* DEFAULT (WEBSITE): Show Install button, hide Material You button */
-    #btnMaterialYou { display: none !important; }
-    #footerInstallBtn { display: inline-flex !important; }
-
-    /* ANDROID APK ONLY: Show Material You button, hide Install button */
-    body.is-android-app #btnMaterialYou { display: inline-flex !important; }
-    body.is-android-app #footerInstallBtn { display: none !important; }
-
-    /* FULL MATERIAL YOU THEME (MATCHES IMAGE 3) */
-    body.mat-you {
-      --accent: var(--my-accent, #7dd3fc) !important;
-      --border-focus: var(--my-accent, #7dd3fc) !important;
-      --color-var: var(--my-accent, #7dd3fc) !important;
-      --color-gfx: var(--my-accent, #7dd3fc) !important;
-      --color-io: var(--my-accent, #7dd3fc) !important;
-    }
-    body.mat-you .btn.active-toggle,
-    body.mat-you .switch-mode-btn.active,
-    body.mat-you #btnMaterialYou.active-toggle {
-      background: var(--my-accent, #7dd3fc) !important;
-      color: #0c0c0e !important;
-      border-color: var(--my-accent, #7dd3fc) !important;
-      font-weight: 700 !important;
-      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35) !important;
-    }
-    body.mat-you .btn-primary {
-      background: var(--my-accent, #7dd3fc) !important;
-      color: #0c0c0e !important;
-      border-color: var(--my-accent, #7dd3fc) !important;
-      font-weight: 700 !important;
-    }
-    body.mat-you .block-label { color: var(--my-accent, #7dd3fc) !important; }
-    body.mat-you .stack-block::before { background: var(--my-accent, #7dd3fc) !important; }
-    body.mat-you .status-badge { border-color: var(--my-accent, #7dd3fc) !important; color: var(--my-accent, #7dd3fc) !important; }
-    body.mat-you .stack-block.active-exec { border-color: var(--my-accent, #7dd3fc) !important; box-shadow: 0 0 0 2px var(--my-accent, #7dd3fc) !important; }
-    body.mat-you .manual-line-overlay.exec-line { border-left: 3px solid var(--my-accent, #7dd3fc) !important; }
-
+    /* HEADER */
     header {
       background: var(--bg-panel); border-bottom: 1px solid var(--border);
       min-height: calc(44px * var(--display-scale)); padding: calc(5px * var(--display-scale)) calc(8px * var(--display-scale));
@@ -132,7 +96,19 @@
       font-size: calc(10.5px * var(--display-scale)); color: var(--text-muted); padding: 0 calc(8px * var(--display-scale));
       height: calc(29px * var(--display-scale)); border-radius: 6px; background: #18181b; border: 1px solid var(--border);
     }
-    .speed-slider input { width: c none; overflow: hidden; }
+    .speed-slider input { width: calc(40px * var(--display-scale)); accent-color: #fff; cursor: pointer; }
+
+    /* WORKSPACE & RESIZERS */
+    .app-workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    .panel-resizer-v {
+      width: 6px; background: #151518; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+      cursor: col-resize; display: flex; align-items: center; justify-content: center; flex-shrink: 0; user-select: none; touch-action: none; z-index: 30;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .panel-resizer-v::after { content: ''; width: 2px; height: 36px; background: #444; border-radius: 2px; transition: height 0.18s var(--ease-smooth), background 0.18s ease; }
+    .panel-resizer-v:hover, .panel-resizer-v.dragging { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.25); }
+    .panel-resizer-v:hover::after, .panel-resizer-v.dragging::after { background: #121212; height: 48px; }
+    .panel-resizer-v.hidden { width: 0; border: none; opacity: 0; pointer-events: none; overflow: hidden; }
 
     .panel-resizer-h {
       height: 7px; background: #18181b; border-top: 1px solid var(--border); border-bottom: 1px solid #141416;
@@ -144,6 +120,7 @@
     .panel-resizer-h:hover::after, .panel-resizer-h.dragging::after { background: #121212; width: 52px; }
     .panel-resizer-h.hidden { height: 0; border: none; opacity: 0; pointer-events: none; overflow: hidden; }
 
+    /* PALETTE */
     .block-palette-panel { width: 255px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; -webkit-overflow-scrolling: touch; transition: width 0.26s var(--ease-smooth), opacity 0.22s ease; }
     .panel-top-header {
       padding: 9px 12px; font-family: 'Lexend Mega', sans-serif; font-weight: 700; font-size: 10px;
@@ -171,6 +148,7 @@
     .group-sub .palette-group-title { color: var(--color-sub); } .group-sub .palette-item::before { background: var(--color-sub); }
     .group-gfx .palette-group-title { color: var(--color-gfx); } .group-gfx .palette-item::before { background: var(--color-gfx); }
 
+    /* CENTER WORKSPACE & SMOOTH SCREEN PANEL */
     .center-workspace {
       flex: 1; min-width: 0; min-height: 0; background: var(--bg-dark);
       display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto var(--console-h); overflow: hidden;
@@ -191,6 +169,7 @@
       transition: height 0.24s var(--ease-smooth);
     }
 
+    /* 1. Normal Mode + Screen Open */
     body.screen-open:not(.focus-mode) .center-workspace {
       grid-template-columns: 1fr auto var(--screen-w);
       grid-template-rows: 1fr auto var(--console-h);
@@ -201,6 +180,7 @@
     body.screen-open:not(.focus-mode) #consoleResizer { grid-column: 1 / 4; grid-row: 2; }
     body.screen-open:not(.focus-mode) .console-panel { grid-column: 1 / 4; grid-row: 3; }
 
+    /* 2. Focus Mode */
     @media (min-width: 861px) {
       .block-palette-panel.collapsed, .right-dock.collapsed { width: 0 !important; opacity: 0; pointer-events: none; overflow: hidden; }
       body.focus-mode .block-palette-panel, body.focus-mode #paletteResizer, body.focus-mode .right-dock, body.focus-mode #rightDockResizer { display: none !important; }
@@ -219,6 +199,7 @@
       body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; }
     }
 
+    /* EDITORS & BLOCKS */
     .text-editor-wrap { display: flex; flex: 1; height: 100%; background: #121212; overflow: hidden; position: relative; }
     .line-numbers { width: 48px; background: #0f0f11; color: #55555c; font-family: 'JetBrains Mono', monospace; font-size: calc(11.5px * var(--display-scale)); line-height: var(--code-line); text-align: right; padding: 10px 8px; border-right: 1px solid var(--border); overflow: hidden; flex-shrink: 0; z-index: 2; }
     .ln-line { height: var(--code-line); line-height: var(--code-line); }
@@ -270,11 +251,13 @@
     .block-action-btns { display: flex; align-items: center; gap: 2px; margin-left: auto; }
     .block-act-btn { background: transparent; border: none; color: #666; cursor: pointer; font-size: 11px; padding: 4px 5px; border-radius: 4px; }
 
+    /* SCREEN CANVAS */
     .screen-canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; background: #0c0c0e; overflow: auto; position: relative; }
     .canvas-stack { position: relative; display: inline-flex; max-width: 100%; max-height: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.6); transition: box-shadow 0.2s ease; }
     #outputCanvas, #turtleOverlay { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
     #turtleOverlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
 
+    /* CONSOLE */
     .console-header { padding: 6px 12px; background: #161619; border-bottom: 1px solid var(--border); font-family: 'Lexend Mega', sans-serif; font-size: 10px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; user-select: none; }
     .status-badge { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: #fff; }
     .status-badge.waiting { background: rgba(245,158,11,0.2); border-color: var(--warning); color: var(--warning); }
@@ -289,6 +272,7 @@
     .console-input:focus, .console-input.input-active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.22); }
     .console-input:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; }
 
+    /* RIGHT DOCK */
     .right-dock { width: 400px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; transition: width 0.26s var(--ease-smooth), opacity 0.22s ease; }
     .inspector-section, .catalog-section { display: flex; flex-direction: column; min-height: 0; overflow: hidden; flex: 1; }
     .inspector-section.collapsed, .catalog-section.collapsed { display: none !important; }
@@ -314,6 +298,7 @@
     .catalog-desc { font-size: calc(11px * var(--display-scale)); color: #d4d4d8; line-height: 1.45; }
     .catalog-example { background: #0f0f11; border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: calc(10.5px * var(--display-scale)); color: #f1f1f1; white-space: pre-wrap; }
 
+    /* MOBILE DRAWERS */
     .mobile-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 70; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.24s var(--ease-smooth), visibility 0s linear 0.24s; }
     .mobile-backdrop.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.24s var(--ease-smooth), visibility 0s; }
     @media (max-width: 860px) {
@@ -329,6 +314,7 @@
       body.screen-open .console-panel { height: 170px !important; flex-shrink: 0; }
     }
 
+    /* FOOTER */
     .app-footer {
       background: var(--bg-panel); border-top: 1px solid var(--border);
       min-height: calc(44px * var(--display-scale)); padding: calc(5px * var(--display-scale)) calc(10px * var(--display-scale));
@@ -345,6 +331,35 @@
     .footer-size-btn { width: calc(29px * var(--display-scale)); height: calc(29px * var(--display-scale)); padding: 0; font-size: calc(13px * var(--display-scale)); font-weight: 700; border-radius: 6px; }
     .app-footer a.footer-home-btn, .app-footer button.footer-home-btn { height: calc(29px * var(--display-scale)); padding: 0 calc(9px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); color: var(--text); border-radius: 6px; }
     .footer-right-sep { width: 1px; height: calc(20px * var(--display-scale)); background: var(--border); margin: 0 2px; }
+
+    #btnMaterialYou { display: none !important; }
+    body.is-app-mode #btnMaterialYou { display: inline-flex !important; }
+    body.is-app-mode #footerInstallBtn { display: none !important; }
+
+    body.material-you, body.material-you .app-workspace, body.material-you .center-workspace, body.material-you .text-editor-wrap {
+      background-color: var(--bg-dark) !important; color: var(--text) !important;
+    }
+    body.material-you header, body.material-you .app-footer, body.material-you .block-palette-panel, body.material-you .right-dock {
+      background-color: var(--bg-panel) !important; border-color: var(--border) !important;
+    }
+    body.material-you .panel-top-header, body.material-you .console-header, body.material-you .console-input-row,
+    body.material-you .tab-bar, body.material-you .catalog-search-bar, body.material-you .line-numbers,
+    body.material-you .console-panel, body.material-you .block-editor-wrap {
+      background-color: var(--bg-dark) !important; border-color: var(--border) !important;
+    }
+    body.material-you .btn, body.material-you .palette-item, body.material-you .stack-block,
+    body.material-you .catalog-item, body.material-you .speed-slider, body.material-you .console-input,
+    body.material-you input.block-field {
+      background-color: var(--bg-card) !important; border-color: var(--border) !important; color: var(--text) !important;
+    }
+    body.material-you .btn.active-toggle, body.material-you .switch-mode-btn.active,
+    body.material-you .btn-primary, body.material-you #btnMaterialYou.active {
+      background-color: var(--primary) !important; border-color: var(--accent) !important; color: var(--text) !important;
+    }
+    body.material-you .tab-btn.active { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
+    body.material-you .status-badge { border-color: var(--accent) !important; color: var(--accent) !important; }
+    body.material-you .speed-slider input { accent-color: var(--accent) !important; }
+
   </style>
 </head>
 <body>
@@ -366,7 +381,26 @@
       <button class="btn" id="btnFormatCode">✦ Format</button>
     </div>
     <div class="header-gap-divider"><span></span></div>
-    <div class="header-gr id="btnToggleRightPanel">◨ Inspectors</button>
+    <div class="header-group">
+      <button class="btn btn-primary" id="btnRun">▶ Run</button>
+      <button class="btn" id="btnStep">⏭ Step</button>
+      <button class="btn" id="btnSkipIO">⏩ Skip to I/O</button>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-group">
+      <button class="btn" id="btnResetConsole">↺ Reset</button>
+      <button class="btn" id="btnUndo" disabled>↶ Undo</button>
+      <button class="btn btn-danger" id="btnClearCode">✕ Clear</button>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-group">
+      <div class="speed-slider"><span>Speed</span><input type="range" id="speedSlider" min="10" max="600" value="320"></div>
+    </div>
+    <div class="header-gap-divider"><span></span></div>
+    <div class="header-right">
+      <button class="btn" id="btnToggleScreen" title="Open Output Screen">🖥 Screen</button>
+      <button class="btn" id="btnToggleCatalog">▤ Catalog</button>
+      <button class="btn active-toggle" id="btnToggleRightPanel">◨ Inspectors</button>
       <button class="btn" id="btnFocus">⛶ Focus</button>
       <div class="dropdown" id="fileMenuDropdown">
         <button class="btn" id="btnFileMenu">📁</button>
@@ -384,7 +418,7 @@
     <aside class="block-palette-panel" id="blockPalette">
       <div class="panel-top-header">
         <span>Python 3 Palette</span>
-        <button class="btn btn-icon" id="btnCollapsePalette" style="min-width:32px; min-height:28px; font-size:12px;">◀</button>
+        <button class="btn btn-icon" id="btnCollapsePalette" style="min-width:34px; min-height:30px; font-size:12px;">◀</button>
       </div>
       <div class="palette-group group-comments"><div class="palette-group-title">Comments</div><div class="palette-item" data-code="# comment"><span class="palette-item-text"># ...</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-var"><div class="palette-group-title">Variables</div><div class="palette-item" data-code="x = 0"><span class="palette-item-text">x = 0</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="x += 1"><span class="palette-item-text">x += 1</span><button type="button" class="palette-add-btn">+</button></div></div>
@@ -465,7 +499,7 @@
           <button class="tab-btn" data-tab="tabArrays">Collections</button>
           <button class="tab-btn" data-tab="tabTrace">Trace</button>
           <button class="tab-btn" data-tab="tabFlowchart">Flowchart</button>
-          <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; min-width:32px; min-height:28px; font-size:12px;">▶</button>
+          <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; min-width:34px; min-height:30px; font-size:12px;">▶</button>
         </div>
         <div class="tab-content active" id="tabMemory">
           <div class="inspector-table-wrap"><table class="data-table"><thead><tr><th>Identifier</th><th>Type</th><th>Value</th></tr></thead><tbody id="memoryTableBody"><tr><td colspan="3" style="text-align:center; color:#64748b;">No variables defined</td></tr></tbody></table></div>
@@ -484,7 +518,7 @@
       <div class="panel-resizer-h hidden" id="rightSplitResizer"></div>
 
       <section class="catalog-section collapsed" id="catalogSection">
-        <div class="panel-top-header"><span>Python 3 Catalog</span><button class="btn btn-icon" id="btnCollapseCatalog" style="min-width:32px; min-height:28px; font-size:12px;">✕</button></div>
+        <div class="panel-top-header"><span>Python 3 Catalog</span><button class="btn btn-icon" id="btnCollapseCatalog" style="min-width:34px; min-height:30px; font-size:12px;">✕</button></div>
         <div class="catalog-search-bar"><input type="text" id="catalogSearch" placeholder="Search Python commands, syntax, turtle..."></div>
         <div class="catalog-body" id="catalogBody"></div>
       </section>
@@ -495,17 +529,17 @@
     <div class="footer-center-info">
       <span>Made by Knight (Eques)</span>
       <span class="app-footer-sep">•</span>
-      <a href="https://github.com/Knight-abc123/Python-IDE" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/Knight-abc123/Yet-Another-Python-Runner" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
     <span class="footer-zoom-controls">
       <button type="button" class="btn footer-size-btn" id="btnZoomOut" title="Decrease size">-</button>
       <button type="button" class="btn footer-size-btn" id="btnZoomIn" title="Increase size">+</button>
       <span class="footer-right-sep" aria-hidden="true"></span>
+      <!-- Visible by default in the APK -->
       <button type="button" class="btn footer-home-btn" id="btnMaterialYou">🎨 You</button>
       <a href="mailto:knight.eg@tuta.io?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
       <a href="/pseudo" class="btn footer-home-btn">Pseudo</a>
       <a href="/" class="btn footer-home-btn">Home</a>
-      
     </span>
   </footer>
 
@@ -595,7 +629,20 @@ with open("notes.txt", "r") as f:
         { syntax: 'data = {"k": "v"}', insertCode: 'data = {}', def: 'Key-value dictionary.', example: 'counts["a"] = 1' }
       ]},
       { category: 'Functions', color: 'var(--color-sub)', items: [
-        { syntax: 'def name(args):', insertCode: 'def greet(name):', def: 'Defines a reusable Python function.', example: 'd, activeTab: 'tabMemory',
+        { syntax: 'def name(args):', insertCode: 'def greet(name):', def: 'Defines a reusable Python function.', example: 'def sq(n):\n    return n * n' },
+        { syntax: 'return val', insertCode: '    return value', def: 'Returns a value from a function.', example: 'return total' }
+      ]},
+      { category: 'Output Screen (Turtle)', color: 'var(--color-gfx)', items: [
+        { syntax: 'turtle.forward(d)', insertCode: 'turtle.forward(80)', def: 'Moves turtle forward drawing on the Output Screen.', example: 'turtle.forward(100)' },
+        { syntax: 'turtle.right(deg)', insertCode: 'turtle.right(90)', def: 'Turns turtle right/left by degrees.', example: 'turtle.right(90)' },
+        { syntax: 'turtle.color(hex)', insertCode: 'turtle.color("#38bdf8")', def: 'Changes turtle pen color.', example: 'turtle.color("#34d399")' },
+        { syntax: 'turtle.circle(r)', insertCode: 'turtle.circle(40)', def: 'Draws a circle with radius r.', example: 'turtle.circle(50)' }
+      ]}
+    ];
+
+    const state = {
+      mode: 'manual', focus: false, screenOpen: false, paletteOpen: true, inspectorsOpen: true, catalogOpen: false,
+      speed: 320, activeTab: 'tabMemory',
       sizes: { paletteWidth: 255, rightDockWidth: 390, screenPct: 44, inspectorSplitRatio: 0.52, consoleHeight: 215, displayScale: 1 },
       running: false, paused: false, skipToIO: false, executionId: 0, pc: 0, lines: [], program: null,
       env: {}, files: {}, loopStack: [], traceHistory: [], pendingInputResolver: null, errorLineIdx: -1, execLineIdx: -1
@@ -609,10 +656,76 @@ with open("notes.txt", "r") as f:
     const outputScreenResizer = $('outputScreenResizer'), consoleOutput = $('consoleOutput'), consoleInput = $('consoleInput'), btnSubmitInput = $('btnSubmitInput');
     const logicStack = $('logicStack'), mobileBackdrop = $('mobileBackdrop');
 
+    const SETTINGS_KEY = 'python_runner_settings_v1';
+    const CODE_KEY = 'python_runner_code_v1';
+
+    function saveSettings() {
+      try {
+        const payload = {
+          mode: state.mode, speed: state.speed, activeTab: state.activeTab,
+          screenOpen: state.screenOpen, sizes: state.sizes
+        };
+        if (!isMobile()) {
+          payload.focus = state.focus;
+          payload.paletteOpen = state.paletteOpen;
+          payload.inspectorsOpen = state.inspectorsOpen;
+          payload.catalogOpen = state.catalogOpen;
+        }
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function saveCode() {
+      try { localStorage.setItem(CODE_KEY, codeTextarea.value); } catch (_) {}
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s.mode === 'block' || s.mode === 'manual') state.mode = s.mode;
+          if (typeof s.speed === 'number') state.speed = s.speed;
+          if (typeof s.activeTab === 'string' && $(s.activeTab)) state.activeTab = s.activeTab;
+          if (typeof s.screenOpen === 'boolean') state.screenOpen = s.screenOpen;
+          if (s.sizes) Object.assign(state.sizes, s.sizes);
+          if (!isMobile()) {
+            if (typeof s.focus === 'boolean') state.focus = s.focus;
+            if (typeof s.paletteOpen === 'boolean') state.paletteOpen = s.paletteOpen;
+            if (typeof s.inspectorsOpen === 'boolean') state.inspectorsOpen = s.inspectorsOpen;
+            if (typeof s.catalogOpen === 'boolean') state.catalogOpen = s.catalogOpen;
+          }
+        }
+        $('speedSlider').value = state.speed;
+        blockPalette.style.width = state.sizes.paletteWidth + 'px';
+        rightDock.style.width = state.sizes.rightDockWidth + 'px';
+        document.documentElement.style.setProperty('--screen-w', state.sizes.screenPct + '%');
+        document.documentElement.style.setProperty('--focus-col-w', (state.sizes.focusColPct || 48) + '%');
+        document.documentElement.style.setProperty('--console-h', state.sizes.consoleHeight + 'px');
+        if (state.activeTab) {
+          document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
+          document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`)?.classList.add('active');
+          $(state.activeTab)?.classList.add('active');
+        }
+      } catch (_) {}
+    }
+
+    window.closeMobileDrawers = function() {
+      if (!isMobile()) return false;
+      if (state.paletteOpen || state.inspectorsOpen || state.catalogOpen) {
+        state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false;
+        syncPanels();
+        return true;
+      }
+      return false;
+    };
+
+
     const isMobile = () => window.innerWidth <= 860;
     const getLineH = () => Math.round(20 * state.sizes.displayScale);
     const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+    // --- UNDO STACK ---
     const undo = { stack: [], cur: '', restoring: false };
     function pushUndo(val) {
       if (undo.restoring || val === undo.cur) return;
@@ -627,6 +740,7 @@ with open("notes.txt", "r") as f:
       $('btnUndo').disabled = !undo.stack.length; undo.restoring = false;
     };
 
+    // --- SCALE & LAYOUT ---
     function applyScale() {
       const sc = Math.max(0.8, Math.min(1.5, Number(state.sizes.displayScale.toFixed(2))));
       state.sizes.displayScale = sc;
@@ -685,6 +799,7 @@ with open("notes.txt", "r") as f:
     $('btnFocus').onclick = () => { if (!isMobile()) { state.focus = !state.focus; syncPanels(); } };
     mobileBackdrop.onclick = () => { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); };
 
+    // --- POINTER-CAPTURED RESIZERS (SMOOTH & ZERO-LAG) ---
     function makeResizer(el, onDrag) {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault(); el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
@@ -716,13 +831,13 @@ with open("notes.txt", "r") as f:
     makeResizer(outputScreenResizer, e => {
       const ws = centerWorkspace.getBoundingClientRect();
       const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-      state.sizes.screenPct = pct; state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--screen-w', pct + '%'); state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+      state.sizes.screenPct = pct; state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--screen-w', pct + '%'); document.documentElement.style.setProperty('--focus-col-w', pct + '%');
     });
     makeResizer(consoleResizer, e => {
       const ws = centerWorkspace.getBoundingClientRect();
       if (state.focus && !state.screenOpen && !isMobile()) {
         const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-        state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+        document.documentElement.style.setProperty('--focus-col-w', pct + '%');
       } else {
         const h = Math.max(75, Math.min(ws.height * 0.78, Math.round(ws.bottom - e.clientY)));
         state.sizes.consoleHeight = h; document.documentElement.style.setProperty('--console-h', h + 'px');
@@ -733,6 +848,7 @@ with open("notes.txt", "r") as f:
     $('btnConsoleShrink').onclick = () => { state.sizes.consoleHeight = 95; document.documentElement.style.setProperty('--console-h', '95px'); saveSettings(); };
     $('btnConsoleResetSize').onclick = () => { state.sizes.consoleHeight = 215; document.documentElement.style.setProperty('--console-h', '215px'); saveSettings(); };
 
+    // --- PYTHON BLOCKS & DRAG-AND-DROP ---
     function classifyPy(raw) {
       const t = raw.trim();
       if (t.startsWith('#')) return { cls: 'comment-block', badge: '#', kind: 'COMMENT' };
@@ -840,7 +956,23 @@ with open("notes.txt", "r") as f:
           if (pDrag.ph && pDrag.ph.parentNode) {
             if (mode === 'palette') {
               if (state.mode === 'manual') insertCode(code);
-              else { const nb = createPyBlock(code, 0); logicStack if (isMobile()) { state.paletteOpen = false; syncPanels(); } } };
+              else { const nb = createPyBlock(code, 0); logicStack.insertBefore(nb, pDrag.ph); }
+            } else if (srcBlock) {
+              srcBlock.classList.remove('dragging-source'); logicStack.insertBefore(srcBlock, pDrag.ph);
+            }
+          } else if (srcBlock) srcBlock.classList.remove('dragging-source');
+          pDrag.ph?.remove(); pDrag.clone?.remove(); pDrag.active = false;
+          if (state.mode === 'block') syncBlocksToText(true);
+        };
+        window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      });
+    }
+
+    document.querySelectorAll('.palette-item').forEach(item => {
+      const code = item.dataset.code;
+      item.querySelector('.palette-add-btn').onclick = (e) => { e.stopPropagation(); insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } };
+      attachPointerDrag(item, 'palette', code, null);
+      item.onclick = (e) => { if (!e.target.closest('.palette-add-btn') && !pDrag.active) { insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } } };
     });
 
     function insertCode(code) {
@@ -874,6 +1006,7 @@ with open("notes.txt", "r") as f:
       if (state.mode === 'block') renderTextToBlocks(out);
     };
 
+    // --- CANVAS TURTLE OUTPUT SCREEN ---
     const outCanvas = $('outputCanvas'), outCtx = outCanvas.getContext('2d');
     const ovCanvas = $('turtleOverlay'), ovCtx = ovCanvas.getContext('2d');
     let showGrid = false;
@@ -953,6 +1086,7 @@ with open("notes.txt", "r") as f:
       Turtle: () => PY_TURTLE
     };
 
+    // --- PYTHON 3 INTERPRETER ---
     const PY_BUILTINS = {
       len: x => Array.isArray(x) || typeof x === 'string' ? x.length : (x && typeof x === 'object' ? Object.keys(x).length : 0),
       int: x => Math.trunc(Number(x)), float: x => Number(x), str: x => String(x), bool: x => Boolean(x),
@@ -1077,7 +1211,26 @@ with open("notes.txt", "r") as f:
       syncOverlay();
       logicStack.querySelectorAll('.stack-block').forEach(el => {
         const li = Number(el.dataset.lineIdx);
-        el.classList.toggInputResolver = null; r(v);
+        el.classList.toggle('active-exec', state.errorLineIdx < 0 && state.execLineIdx === li);
+        el.classList.toggle('error-exec', state.errorLineIdx === li);
+      });
+    }
+
+    function waitInput(prompt, id) {
+      if (prompt) logConsole(prompt, 'stdout');
+      return new Promise((res, rej) => {
+        state.pendingInputResolver = v => id === state.executionId ? res(v) : rej(new Error('__ABORT__'));
+        consoleInput.disabled = false; btnSubmitInput.disabled = false;
+        consoleInput.placeholder = prompt || 'Enter input...'; consoleInput.classList.add('input-active');
+        setStatus('INPUT', 'waiting'); setTimeout(() => consoleInput.focus(), 20);
+      });
+    }
+    btnSubmitInput.onclick = () => {
+      if (!state.pendingInputResolver) return;
+      const v = consoleInput.value; consoleInput.value = '';
+      consoleInput.disabled = true; btnSubmitInput.disabled = true; consoleInput.classList.remove('input-active');
+      logConsole('>>> ' + v, 'echo');
+      const r = state.pendingInputResolver; state.pendingInputResolver = null; r(v);
     };
     consoleInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); btnSubmitInput.click(); } };
 
@@ -1249,7 +1402,10 @@ with open("notes.txt", "r") as f:
       svg.setAttribute('height', String(y + 20));
     }
 
-    function syncAll() { renderFlowchart(); applyHighlights(); saveCode(); }
+    function syncAll() { 
+      renderFlowchart(); 
+      applyHighlights(); 
+     saveCode(); }
 
     function resetAll(clearCon = false) {
       state.executionId++; state.running = state.paused = state.skipToIO = false; state.pc = 0; state.program = null;
@@ -1296,6 +1452,7 @@ with open("notes.txt", "r") as f:
     $('btnClearCode').onclick = () => { pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
     $('speedSlider').oninput = e => { state.speed = Number(e.target.value); saveSettings(); };
 
+    // --- TABS, CATALOG, PRESETS, FILES ---
     document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); $(b.dataset.tab).classList.add('active'); state.activeTab = b.dataset.tab; saveSettings();
@@ -1339,7 +1496,7 @@ with open("notes.txt", "r") as f:
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader(); rd.onload = ev => { pushUndo(ev.target.result); codeTextarea.value = ev.target.result; resetAll(false); if (state.mode === 'block') renderTextToBlocks(codeTextarea.value); }; rd.readAsText(f);
     };
-    const dl = (t, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = n; a.click(); };
+    const dl = (t, n) => { if (window.AndroidApp && typeof window.AndroidApp.saveFile === 'function') { window.AndroidApp.saveFile(t, n, 'text/plain'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = n; a.click(); };
     $('btnExportPy').onclick = () => dl(codeTextarea.value, 'main.py');
     $('btnExportTxt').onclick = () => dl(codeTextarea.value, 'python_code.txt');
 
@@ -1349,16 +1506,13 @@ with open("notes.txt", "r") as f:
       if (e.key === 'Tab') { e.preventDefault(); const s = codeTextarea.selectionStart; codeTextarea.value = codeTextarea.value.slice(0, s) + '    ' + codeTextarea.value.slice(codeTextarea.selectionEnd); codeTextarea.selectionStart = codeTextarea.selectionEnd = s + 4; }
     };
 
-    function enforceMobileDrawers() {
-      if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); }
-    }
     loadSettings();
-    enforceMobileDrawers();
-    window.addEventListener('resize', enforceMobileDrawers);
-    window.addEventListener('load', enforceMobileDrawers);
+    if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; }
+    window.addEventListener('resize', () => { if (isMobile()) window.closeMobileDrawers(); });
+    window.addEventListener('load', () => { if (isMobile()) window.closeMobileDrawers(); });
     try {
       const savedCode = localStorage.getItem(CODE_KEY);
-      codeTextarea.value = (savedCode !== null) ? savedCode : CODE_PRESETS[0].code;
+      codeTextarea.value = (savedCode !== null && savedCode !== '') ? savedCode : CODE_PRESETS[0].code;
     } catch (_) {
       codeTextarea.value = CODE_PRESETS[0].code;
     }
@@ -1366,52 +1520,78 @@ with open("notes.txt", "r") as f:
     applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
     if (state.mode === 'block') $('btnSwitchBlocks').click();
 
-    function initAppEnvironment() {
-      const isAndroidApp = typeof window.AndroidBridge !== "undefined";
+    (function() {
+      const MAT_KEY = 'python_material_you_v1';
+      const isNativeAndroid = Boolean(window.AndroidApp);
+      if (isNativeAndroid) document.body.classList.add('is-app-mode');
 
-      if (isAndroidApp) {
-        document.body.classList.add('is-android-app');
+      const DEFAULT_DARK = {
+        bgDark: '#121212', bgPanel: '#18181b', bgCard: '#202024',
+        border: '#2a2a2e', borderFocus: '#ffffff', text: '#f1f1f1',
+        textMuted: '#a1a1aa', primary: '#27272a', primaryHover: '#3f3f46', accent: '#ffffff'
+      };
+      const FALLBACK_MAT = {
+        bgDark: '#141218', bgPanel: '#1d1b20', bgCard: '#2b2930',
+        border: '#49454f', borderFocus: '#d0bcff', text: '#e6e0e9',
+        textMuted: '#cac4d0', primary: '#4f378b', primaryHover: '#6750a4', accent: '#d0bcff'
+      };
 
-        const btnMatYou = $('btnMaterialYou');
-        if (!btnMatYou) return;
-
-        let isEnabled = localStorage.getItem('python_mat_you') === 'true';
-
-        function applyTheme(enable) {
-          if (!enable) {
-            document.body.classList.remove('mat-you');
-            document.documentElement.style.removeProperty('--my-accent');
-            btnMatYou.classList.remove('active-toggle');
-            if (window.AndroidBridge?.syncSystemBars) window.AndroidBridge.syncSystemBars('#0c0c0e');
-            return;
-          }
-
-          let colors = { accent: '#7dd3fc', primary: '#0369a1', background: '#0c0c0e' };
-          if (window.AndroidBridge?.getMaterialYouColors) {
-            try {
-              colors = JSON.parse(window.AndroidBridge.getMaterialYouColors());
-            } catch (_) {}
-          }
-
-          document.documentElement.style.setProperty('--my-accent', colors.accent || '#7dd3fc');
-          document.body.classList.add('mat-you');
-          btnMatYou.classList.add('active-toggle');
-          if (window.AndroidBridge?.syncSystemBars) window.AndroidBridge.syncSystemBars(colors.background || '#0c0c0e');
+      function getDynamicPalette() {
+        if (window.AndroidApp && typeof window.AndroidApp.getMaterialYouColors === 'function') {
+          try {
+            const parsed = JSON.parse(window.AndroidApp.getMaterialYouColors());
+            if (parsed && parsed.bgDark) return parsed;
+          } catch (_) {}
         }
-
-        btnMatYou.onclick = () => {
-          isEnabled = !isEnabled;
-          localStorage.setItem('python_mat_you', String(isEnabled));
-          if (window.AndroidBridge?.setMaterialYouIcon) window.AndroidBridge.setMaterialYouIcon(isEnabled);
-          applyTheme(isEnabled);
-        };
-
-        if (isEnabled) applyTheme(true);
+        return FALLBACK_MAT;
       }
-    }
 
-    initAppEnvironment();
-    window.addEventListener('DOMContentLoaded', initAppEnvironment);
+      function applyThemePalette(enabled) {
+        const pal = enabled ? getDynamicPalette() : DEFAULT_DARK;
+        const r = document.documentElement.style;
+        r.setProperty('--bg-dark', pal.bgDark);
+        r.setProperty('--bg-panel', pal.bgPanel);
+        r.setProperty('--bg-card', pal.bgCard);
+        r.setProperty('--border', pal.border);
+        r.setProperty('--border-focus', pal.borderFocus);
+        r.setProperty('--text', pal.text);
+        r.setProperty('--text-muted', pal.textMuted);
+        r.setProperty('--primary', pal.primary);
+        r.setProperty('--primary-hover', pal.primaryHover);
+        r.setProperty('--accent', pal.accent);
+
+        document.body.classList.toggle('material-you', enabled);
+        const btn = document.getElementById('btnMaterialYou');
+        if (btn) btn.classList.toggle('active', enabled);
+
+        const meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', pal.bgPanel);
+
+        if (window.AndroidApp && typeof window.AndroidApp.setBarColors === 'function') {
+          window.AndroidApp.setBarColors(pal.bgPanel, pal.bgPanel);
+        }
+        if (window.AndroidApp && typeof window.AndroidApp.setAppIcon === 'function') {
+          window.AndroidApp.setAppIcon(enabled);
+        }
+      }
+
+      const matBtn = document.getElementById('btnMaterialYou');
+      let matEnabled = false;
+      try { matEnabled = localStorage.getItem(MAT_KEY) === '1'; } catch (_) {}
+
+      if (isNativeAndroid) {
+        applyThemePalette(matEnabled);
+      }
+
+      if (matBtn) {
+        matBtn.addEventListener('click', () => {
+          matEnabled = !matEnabled;
+          try { localStorage.setItem(MAT_KEY, matEnabled ? '1' : '0'); } catch (_) {}
+          applyThemePalette(matEnabled);
+        });
+      }
+    })();
+
   </script>
 </body>
 </html>
