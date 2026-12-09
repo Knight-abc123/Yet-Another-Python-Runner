@@ -148,56 +148,72 @@
     .group-sub .palette-group-title { color: var(--color-sub); } .group-sub .palette-item::before { background: var(--color-sub); }
     .group-gfx .palette-group-title { color: var(--color-gfx); } .group-gfx .palette-item::before { background: var(--color-gfx); }
 
-    /* CENTER WORKSPACE & SMOOTH SCREEN PANEL */
+    
+    :root { --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); }
+
     .center-workspace {
       flex: 1; min-width: 0; min-height: 0; background: var(--bg-dark);
-      display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto var(--console-h); overflow: hidden;
-      transition: grid-template-columns 0.28s var(--ease-smooth);
+      display: grid;
+      grid-template-columns: 1fr 0px 0px;
+      grid-template-rows: 1fr 7px auto;
+      overflow: hidden;
+      transition: grid-template-columns 0.32s var(--ease-smooth);
     }
     .editor-container { grid-column: 1; grid-row: 1; min-height: 80px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-    #outputScreenResizer { display: none; }
-
+    #outputScreenResizer {
+      display: flex; grid-column: 2; grid-row: 1;
+      width: 0; opacity: 0; pointer-events: none; border: none; overflow: hidden;
+      transition: opacity 0.24s ease, width 0.32s var(--ease-smooth);
+    }
     #outputScreenPanel {
-      display: none; flex-direction: column; min-width: 120px; min-height: 80px; background: #101012; overflow: hidden;
-      opacity: 0; transform: scale(0.97);
-      transition: opacity 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+      display: flex; flex-direction: column; grid-column: 3; grid-row: 1;
+      min-width: 0; min-height: 0; background: #101012; overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateX(16px) scale(0.98);
+      transition: opacity 0.24s ease, transform 0.32s var(--ease-smooth);
+      will-change: transform, opacity;
     }
-    #consoleResizer { grid-column: 1; grid-row: 2; }
+    #consoleResizer { grid-column: 1 / 4; grid-row: 2; }
     .console-panel {
-      grid-column: 1; grid-row: 3; min-height: 75px; min-width: 0; background: #0f0f11;
-      display: flex; flex-direction: column; overflow: hidden;
-      transition: height 0.24s var(--ease-smooth);
+      grid-column: 1 / 4; grid-row: 3; height: var(--console-h); min-height: 75px; min-width: 0;
+      background: #0f0f11; display: flex; flex-direction: column; overflow: hidden;
+      transition: height 0.3s var(--ease-smooth);
     }
 
-    /* 1. Normal Mode + Screen Open */
     body.screen-open:not(.focus-mode) .center-workspace {
-      grid-template-columns: 1fr auto var(--screen-w);
-      grid-template-rows: 1fr auto var(--console-h);
+      grid-template-columns: 1fr 6px var(--screen-w);
     }
-    body.screen-open:not(.focus-mode) .editor-container { grid-column: 1; grid-row: 1; }
-    body.screen-open:not(.focus-mode) #outputScreenResizer { display: flex; grid-column: 2; grid-row: 1; }
-    body.screen-open:not(.focus-mode) #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; opacity: 1; transform: scale(1); }
-    body.screen-open:not(.focus-mode) #consoleResizer { grid-column: 1 / 4; grid-row: 2; }
-    body.screen-open:not(.focus-mode) .console-panel { grid-column: 1 / 4; grid-row: 3; }
+    body.screen-open:not(.focus-mode) #outputScreenResizer {
+      width: 6px; opacity: 1; pointer-events: auto;
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+    body.screen-open:not(.focus-mode) #outputScreenPanel {
+      opacity: 1; pointer-events: auto; transform: translateX(0) scale(1);
+    }
 
-    /* 2. Focus Mode */
     @media (min-width: 861px) {
+      .block-palette-panel, .right-dock {
+        transition: width 0.3s var(--ease-smooth), opacity 0.22s ease;
+        will-change: width, opacity;
+      }
       .block-palette-panel.collapsed, .right-dock.collapsed { width: 0 !important; opacity: 0; pointer-events: none; overflow: hidden; }
       body.focus-mode .block-palette-panel, body.focus-mode #paletteResizer, body.focus-mode .right-dock, body.focus-mode #rightDockResizer { display: none !important; }
 
-      body.focus-mode:not(.screen-open) .center-workspace { grid-template-columns: 1fr auto var(--focus-col-w); grid-template-rows: 1fr; }
+      body.focus-mode:not(.screen-open) .center-workspace { grid-template-columns: 1fr 7px var(--focus-col-w); grid-template-rows: 1fr; }
       body.focus-mode:not(.screen-open) .editor-container { grid-column: 1; grid-row: 1; }
       body.focus-mode:not(.screen-open) #consoleResizer { grid-column: 2; grid-row: 1; width: 7px; height: 100%; cursor: col-resize; border-top: none; border-bottom: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
       body.focus-mode:not(.screen-open) #consoleResizer::after { width: 3px; height: 36px; }
-      body.focus-mode:not(.screen-open) .console-panel { grid-column: 3; grid-row: 1; height: 100%; }
+      body.focus-mode:not(.screen-open) .console-panel { grid-column: 3; grid-row: 1; height: 100% !important; }
 
-      body.focus-mode.screen-open .center-workspace { grid-template-columns: 1fr auto var(--focus-col-w); grid-template-rows: 1fr auto var(--console-h); }
+      body.focus-mode.screen-open .center-workspace { grid-template-columns: 1fr 6px var(--focus-col-w); grid-template-rows: 1fr 7px auto; }
       body.focus-mode.screen-open .editor-container { grid-column: 1; grid-row: 1 / 4; }
-      body.focus-mode.screen-open #outputScreenResizer { display: flex; grid-column: 2; grid-row: 1 / 4; }
-      body.focus-mode.screen-open #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; opacity: 1; transform: scale(1); }
+      body.focus-mode.screen-open #outputScreenResizer { grid-column: 2; grid-row: 1 / 4; width: 6px; opacity: 1; pointer-events: auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+      body.focus-mode.screen-open #outputScreenPanel { grid-column: 3; grid-row: 1; opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); }
       body.focus-mode.screen-open #consoleResizer { grid-column: 3; grid-row: 2; }
-      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; }
+      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; height: var(--console-h); }
     }
+
+    @keyframes tabFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-content.active { display: flex; animation: tabFade 0.22s var(--ease-smooth); }
 
     /* EDITORS & BLOCKS */
     .text-editor-wrap { display: flex; flex: 1; height: 100%; background: #121212; overflow: hidden; position: relative; }
@@ -303,15 +319,17 @@
     .mobile-backdrop.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.24s var(--ease-smooth), visibility 0s; }
     @media (max-width: 860px) {
       .panel-resizer-v, #btnFocus { display: none !important; }
-      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(-105%,0,0); opacity: 0; pointer-events: none; transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
+      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(-105%,0,0); opacity: 0; pointer-events: none; transition: transform 0.3s var(--ease-smooth), opacity 0.22s ease; will-change: transform, opacity; }
       .block-palette-panel.mobile-open { transform: translate3d(0,0,0); opacity: 1; pointer-events: auto; }
-      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(105%,0,0); opacity: 0; pointer-events: none; transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
+      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(105%,0,0); opacity: 0; pointer-events: none; transition: transform 0.3s var(--ease-smooth), opacity 0.22s ease; will-change: transform, opacity; }
       .right-dock.mobile-open { transform: translate3d(0,0,0); opacity: 1; pointer-events: auto; }
-      body.screen-open .center-workspace { display: flex !important; flex-direction: column !important; }
-      body.screen-open .editor-container { flex: 1 1 200px !important; min-height: 150px; }
-      body.screen-open #outputScreenResizer { display: none !important; }
-      body.screen-open #outputScreenPanel { display: flex !important; height: 195px !important; border-top: 1px solid var(--border); flex-shrink: 0; }
-      body.screen-open .console-panel { height: 170px !important; flex-shrink: 0; }
+      .center-workspace { display: flex !important; flex-direction: column !important; }
+      .editor-container { flex: 1 1 160px !important; min-height: 120px; }
+      #outputScreenResizer { display: none !important; }
+      #outputScreenPanel { display: flex !important; height: 0; opacity: 0; transform: translateY(10px); border-top: 0 solid var(--border); flex-shrink: 0; transition: height 0.32s var(--ease-smooth), opacity 0.24s ease, transform 0.32s var(--ease-smooth); }
+      body.screen-open #outputScreenPanel { height: 195px !important; opacity: 1; pointer-events: auto; transform: translateY(0); border-top-width: 1px; }
+      .console-panel { height: var(--console-h); max-height: 45vh; flex-shrink: 0; }
+      body.screen-open .console-panel { height: 165px !important; }
     }
 
     /* FOOTER */
@@ -334,7 +352,6 @@
 
     #btnMaterialYou { display: none !important; }
     body.is-app-mode #btnMaterialYou { display: inline-flex !important; }
-    body.is-app-mode #footerInstallBtn { display: none !important; }
 
     body.material-you, body.material-you .app-workspace, body.material-you .center-workspace, body.material-you .text-editor-wrap {
       background-color: var(--bg-dark) !important; color: var(--text) !important;
@@ -538,7 +555,6 @@
       <!-- Visible by default in the APK -->
       <button type="button" class="btn footer-home-btn" id="btnMaterialYou">🎨 You</button>
       <a href="mailto:knight.eg@tuta.io?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
-      <a href="/pseudo" class="btn footer-home-btn">Pseudo</a>
       <a href="/" class="btn footer-home-btn">Home</a>
     </span>
   </footer>
@@ -1579,9 +1595,7 @@ with open("notes.txt", "r") as f:
       let matEnabled = false;
       try { matEnabled = localStorage.getItem(MAT_KEY) === '1'; } catch (_) {}
 
-      if (isNativeAndroid) {
-        applyThemePalette(matEnabled);
-      }
+      if (isNativeAndroid) applyThemePalette(matEnabled);
 
       if (matBtn) {
         matBtn.addEventListener('click', () => {
