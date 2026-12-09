@@ -30,7 +30,8 @@ class MainActivity : AppCompatActivity() {
             val json = JSONObject()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try {
-                    val accentColor = resources.getColor(android.R.color.system_accent1_300, theme)
+                    // Extract system dynamic Monet colors
+                    val accentColor = resources.getColor(android.R.color.system_accent1_200, theme)
                     val primaryColor = resources.getColor(android.R.color.system_accent1_700, theme)
                     val bgColor = resources.getColor(android.R.color.system_neutral1_900, theme)
 
@@ -40,9 +41,9 @@ class MainActivity : AppCompatActivity() {
                     return json.toString()
                 } catch (e: Exception) {}
             }
-            json.put("accent", "#38bdf8")
-            json.put("primary", "#27272a")
-            json.put("background", "#18181b")
+            json.put("accent", "#7dd3fc")
+            json.put("primary", "#0369a1")
+            json.put("background", "#0c0c0e")
             return json.toString()
         }
 
@@ -65,8 +66,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.parseColor("#18181b")
-        window.navigationBarColor = Color.parseColor("#18181b")
+        window.statusBarColor = Color.parseColor("#0c0c0e")
+        window.navigationBarColor = Color.parseColor("#0c0c0e")
 
         webView = WebView(this)
         setContentView(webView)
@@ -95,7 +96,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                view?.evaluateJavascript("if (typeof initMaterialYou === 'function') initMaterialYou();", null)
+            }
+        }
+
         webView.loadUrl("file:///android_asset/index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
