@@ -1,4 +1,4 @@
-# Python-IDE
+# Yet-Another-Python-Runner
 
 Native offline Android app wrapper for the Python 3 Runner.
 
@@ -11,11 +11,11 @@ Native offline Android app wrapper for the Python 3 Runner.
 
 ### Get it on Obtainium
 
-[![Get it on Obtainium](https://img.shields.io/badge/GET_IT_ON-OBTAINIUM-6d4aff?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.knight.pythonrunner%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FKnight-abc123%2FPython-IDE%22%2C%22author%22%3A%22Knight-abc123%22%2C%22name%22%3A%22Python%20IDE%22%7D)
+[![Get it on Obtainium](https://img.shields.io/badge/GET_IT_ON-OBTAINIUM-6d4aff?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.knight.pythonrunner%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FKnight-abc123%2FYet-Another-Python-Runner%22%2C%22author%22%3A%22Knight-abc123%22%2C%22name%22%3A%22Python%20IDE%22%7D)
 
 ### Direct APK Download
 
-Download the latest APK directly from [GitHub Releases](https://github.com/Knight-abc123/Python-IDE/releases).
+Download the latest APK directly from [GitHub Releases](https://github.com/Knight-abc123/Yet-Another-Python-Runner/releases).
 
 ---
 
