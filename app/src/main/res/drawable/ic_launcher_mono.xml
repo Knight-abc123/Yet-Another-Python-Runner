@@ -4,32 +4,27 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Left < Chevron -->
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M 32,38 L 20,54 L 32,70" />
-    <!-- Right > Chevron -->
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M 76,38 L 88,54 L 76,70" />
-    <!-- Center Python Logo -->
     <group
         android:translateX="38"
         android:translateY="38"
         android:scaleX="1.3333"
         android:scaleY="1.3333">
-        <!-- Top Snake -->
         <path
             android:fillColor="#FFFFFF"
             android:fillType="evenOdd"
             android:pathData="M11.914,0C5.82,0 6.2,2.642 6.2,2.642l0.008,2.738h5.814v0.821H3.898S0,5.758 0,11.907c0,6.147 3.403,5.93 3.403,5.93h2.03v-2.853s-0.11,-3.402 3.35,-3.402h5.765s3.24,0.052 3.24,-3.131V1.432S18.28,0 11.914,0zM8.708,1.84a1.045,1.045 0,1 1,0 2.093,1.045 1.045 0,0 1,0 -2.093z"/>
-        <!-- Bottom Snake -->
         <path
             android:fillColor="#FFFFFF"
             android:fillType="evenOdd"
