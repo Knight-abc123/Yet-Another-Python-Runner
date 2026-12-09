@@ -157,7 +157,7 @@
       grid-template-columns: 1fr 0px 0px;
       grid-template-rows: 1fr 7px auto;
       overflow: hidden;
-      transition: grid-template-columns 0.32s var(--ease-smooth);
+      transition: grid-template-columns 0.32s var(--ease-smooth), grid-template-rows 0.3s var(--ease-smooth);
     }
     .editor-container { grid-column: 1; grid-row: 1; min-height: 80px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
     #outputScreenResizer {
@@ -204,12 +204,12 @@
       body.focus-mode:not(.screen-open) #consoleResizer::after { width: 3px; height: 36px; }
       body.focus-mode:not(.screen-open) .console-panel { grid-column: 3; grid-row: 1; height: 100% !important; }
 
-      body.focus-mode.screen-open .center-workspace { grid-template-columns: 1fr 6px var(--focus-col-w); grid-template-rows: 1fr 7px auto; }
+      body.focus-mode.screen-open .center-workspace { grid-template-columns: 1fr 6px var(--focus-col-w); grid-template-rows: 1fr 7px var(--focus-console-h, 52%); }
       body.focus-mode.screen-open .editor-container { grid-column: 1; grid-row: 1 / 4; }
       body.focus-mode.screen-open #outputScreenResizer { grid-column: 2; grid-row: 1 / 4; width: 6px; opacity: 1; pointer-events: auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
       body.focus-mode.screen-open #outputScreenPanel { grid-column: 3; grid-row: 1; opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); }
       body.focus-mode.screen-open #consoleResizer { grid-column: 3; grid-row: 2; }
-      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; height: var(--focus-console-h, 52%); }
+      body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; height: 100% !important; min-height: 0; }
     }
 
     @keyframes tabFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -268,7 +268,7 @@
     .block-act-btn { background: transparent; border: none; color: #666; cursor: pointer; font-size: 11px; padding: 4px 5px; border-radius: 4px; }
 
     /* SCREEN CANVAS */
-    .screen-canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; background: #0c0c0e; overflow: auto; position: relative; }
+    .screen-canvas-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: #0c0c0e; overflow: auto; position: relative; }
     .canvas-stack { position: relative; display: inline-flex; max-width: 100%; max-height: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.6); transition: box-shadow 0.2s ease; }
     #outputCanvas, #turtleOverlay { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
     #turtleOverlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
