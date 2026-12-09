@@ -384,7 +384,7 @@
     <aside class="block-palette-panel" id="blockPalette">
       <div class="panel-top-header">
         <span>Python 3 Palette</span>
-        <button class="btn btn-icon" id="btnCollapsePalette" style="padding:2px 6px; font-size:10px;">◀</button>
+        <button class="btn btn-icon" id="btnCollapsePalette" style="min-width:32px; min-height:28px; font-size:12px;">◀</button>
       </div>
       <div class="palette-group group-comments"><div class="palette-group-title">Comments</div><div class="palette-item" data-code="# comment"><span class="palette-item-text"># ...</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-var"><div class="palette-group-title">Variables</div><div class="palette-item" data-code="x = 0"><span class="palette-item-text">x = 0</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="x += 1"><span class="palette-item-text">x += 1</span><button type="button" class="palette-add-btn">+</button></div></div>
@@ -465,7 +465,7 @@
           <button class="tab-btn" data-tab="tabArrays">Collections</button>
           <button class="tab-btn" data-tab="tabTrace">Trace</button>
           <button class="tab-btn" data-tab="tabFlowchart">Flowchart</button>
-          <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; padding:2px 6px; font-size:10px;">▶</button>
+          <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; min-width:32px; min-height:28px; font-size:12px;">▶</button>
         </div>
         <div class="tab-content active" id="tabMemory">
           <div class="inspector-table-wrap"><table class="data-table"><thead><tr><th>Identifier</th><th>Type</th><th>Value</th></tr></thead><tbody id="memoryTableBody"><tr><td colspan="3" style="text-align:center; color:#64748b;">No variables defined</td></tr></tbody></table></div>
@@ -484,7 +484,7 @@
       <div class="panel-resizer-h hidden" id="rightSplitResizer"></div>
 
       <section class="catalog-section collapsed" id="catalogSection">
-        <div class="panel-top-header"><span>Python 3 Catalog</span><button class="btn btn-icon" id="btnCollapseCatalog" style="padding:2px 6px; font-size:10px;">✕</button></div>
+        <div class="panel-top-header"><span>Python 3 Catalog</span><button class="btn btn-icon" id="btnCollapseCatalog" style="min-width:32px; min-height:28px; font-size:12px;">✕</button></div>
         <div class="catalog-search-bar"><input type="text" id="catalogSearch" placeholder="Search Python commands, syntax, turtle..."></div>
         <div class="catalog-body" id="catalogBody"></div>
       </section>
@@ -1345,14 +1345,17 @@ with open("notes.txt", "r") as f:
       if (e.key === 'Tab') { e.preventDefault(); const s = codeTextarea.selectionStart; codeTextarea.value = codeTextarea.value.slice(0, s) + '    ' + codeTextarea.value.slice(codeTextarea.selectionEnd); codeTextarea.selectionStart = codeTextarea.selectionEnd = s + 4; }
     };
 
-    if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; }
+    function enforceMobileDrawers() {
+      if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); }
+    }
+    enforceMobileDrawers();
+    window.addEventListener('resize', enforceMobileDrawers);
+    window.addEventListener('load', enforceMobileDrawers);
     codeTextarea.value = CODE_PRESETS[0].code; undo.cur = codeTextarea.value;
     applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
 
     function initAppEnvironment() {
-      const isAndroidApp = !!window.AndroidBridge || 
-                           window.location.protocol === 'file:' || 
-                           navigator.userAgent.includes('wv');
+      const isAndroidApp = typeof window.AndroidBridge !== "undefined";
 
       if (isAndroidApp) {
         document.body.classList.add('is-android-app');
@@ -1387,6 +1390,7 @@ with open("notes.txt", "r") as f:
         btnMatYou.onclick = () => {
           isEnabled = !isEnabled;
           localStorage.setItem('python_mat_you', String(isEnabled));
+          if (window.AndroidBridge?.setMaterialYouIcon) window.AndroidBridge.setMaterialYouIcon(isEnabled);
           applyTheme(isEnabled);
         };
 

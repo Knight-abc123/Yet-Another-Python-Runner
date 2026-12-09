@@ -1,6 +1,8 @@
 package com.knight.pythonrunner
 
 import android.annotation.SuppressLint
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -59,6 +61,27 @@ class MainActivity : AppCompatActivity() {
                 } catch (e: Exception) {}
             }
         }
+
+        @JavascriptInterface
+        fun setMaterialYouIcon(enable: Boolean) {
+            runOnUiThread {
+                try {
+                    val pm = packageManager
+                    val defName = ComponentName(packageName, "$packageName.MainActivityDefault")
+                    val youName = ComponentName(packageName, "$packageName.MainActivityYou")
+                    pm.setComponentEnabledSetting(
+                        if (enable) youName else defName,
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        PackageManager.DONT_KILL_APP
+                    )
+                    pm.setComponentEnabledSetting(
+                        if (enable) defName else youName,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP
+                    )
+                } catch (e: Exception) {}
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -76,8 +99,6 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             allowFileAccess = true
             databaseEnabled = true
-            useWideViewPort = true
-            loadWithOverviewMode = true
         }
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
