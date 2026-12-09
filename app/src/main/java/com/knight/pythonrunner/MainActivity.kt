@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = true
+            useWideViewPort = true
             databaseEnabled = true
         }
 

@@ -318,10 +318,10 @@
     .mobile-backdrop.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.24s var(--ease-smooth), visibility 0s; }
     @media (max-width: 860px) {
       .panel-resizer-v, #btnFocus { display: none !important; }
-      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
-      .block-palette-panel.collapsed { transform: translate3d(-105%,0,0); opacity: 0; pointer-events: none; }
-      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
-      .right-dock.collapsed { transform: translate3d(105%,0,0); opacity: 0; pointer-events: none; }
+      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(-105%,0,0); opacity: 0; pointer-events: none; transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
+      .block-palette-panel.mobile-open { transform: translate3d(0,0,0); opacity: 1; pointer-events: auto; }
+      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(105%,0,0); opacity: 0; pointer-events: none; transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
+      .right-dock.mobile-open { transform: translate3d(0,0,0); opacity: 1; pointer-events: auto; }
       body.screen-open .center-workspace { display: flex !important; flex-direction: column !important; }
       body.screen-open .editor-container { flex: 1 1 200px !important; min-height: 150px; }
       body.screen-open #outputScreenResizer { display: none !important; }
@@ -505,7 +505,7 @@
       <a href="mailto:knight.eg@tuta.io?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
       <a href="/pseudo" class="btn footer-home-btn">Pseudo</a>
       <a href="/" class="btn footer-home-btn">Home</a>
-      <a href="/python/install" class="btn footer-home-btn" id="footerInstallBtn">Install</a>
+      
     </span>
   </footer>
 
@@ -637,16 +637,23 @@ with open("notes.txt", "r") as f:
       $('btnZoomOut').disabled = sc <= 0.8; $('btnZoomIn').disabled = sc >= 1.5;
       syncOverlay();
     }
-    $('btnZoomOut').onclick = () => { state.sizes.displayScale -= 0.1; applyScale(); };
-    $('btnZoomIn').onclick = () => { state.sizes.displayScale += 0.1; applyScale(); };
+    $('btnZoomOut').onclick = () => { state.sizes.displayScale -= 0.1; applyScale(); saveSettings(); };
+    $('btnZoomIn').onclick = () => { state.sizes.displayScale += 0.1; applyScale(); saveSettings(); };
 
     function syncPanels() {
+      const mob = isMobile();
+      if (mob && state.paletteOpen && (state.inspectorsOpen || state.catalogOpen)) {
+        state.inspectorsOpen = state.catalogOpen = false;
+      }
+      const rOpen = state.inspectorsOpen || state.catalogOpen;
+
       blockPalette.classList.toggle('collapsed', !state.paletteOpen);
+      blockPalette.classList.toggle('mobile-open', mob && state.paletteOpen);
       paletteResizer.classList.toggle('hidden', !state.paletteOpen);
       $('btnToggleLeftPanel').classList.toggle('active-toggle', state.paletteOpen);
 
-      const rOpen = state.inspectorsOpen || state.catalogOpen;
       rightDock.classList.toggle('collapsed', !rOpen);
+      rightDock.classList.toggle('mobile-open', mob && rOpen);
       rightDockResizer.classList.toggle('hidden', !rOpen);
       inspectorSection.classList.toggle('collapsed', !state.inspectorsOpen);
       catalogSection.classList.toggle('collapsed', !state.catalogOpen);
@@ -660,9 +667,10 @@ with open("notes.txt", "r") as f:
 
       document.body.classList.toggle('screen-open', state.screenOpen);
       $('btnToggleScreen').classList.toggle('active-toggle', state.screenOpen);
-      document.body.classList.toggle('focus-mode', state.focus && !isMobile());
-      $('btnFocus').classList.toggle('active-toggle', state.focus && !isMobile());
-      mobileBackdrop.classList.toggle('active', isMobile() && (state.paletteOpen || rOpen));
+      document.body.classList.toggle('focus-mode', state.focus && !mob);
+      $('btnFocus').classList.toggle('active-toggle', state.focus && !mob);
+      mobileBackdrop.classList.toggle('active', mob && (state.paletteOpen || rOpen));
+      saveSettings();
     }
 
     $('btnToggleLeftPanel').onclick = () => { if (isMobile()) { state.inspectorsOpen = state.catalogOpen = false; } if (!state.paletteOpen && state.focus) state.focus = false; state.paletteOpen = !state.paletteOpen; syncPanels(); };
@@ -685,7 +693,7 @@ with open("notes.txt", "r") as f:
         const up = ev => {
           el.classList.remove('dragging'); try { el.releasePointerCapture(ev.pointerId); } catch(_){}
           document.body.classList.remove('no-transition'); document.body.style.userSelect = '';
-          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); saveSettings();
         };
         el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       });
@@ -693,12 +701,12 @@ with open("notes.txt", "r") as f:
     makeResizer(paletteResizer, e => {
       const w = e.clientX;
       if (w < 110) { state.paletteOpen = false; syncPanels(); return; }
-      blockPalette.style.width = Math.min(440, w) + 'px';
+      state.sizes.paletteWidth = Math.min(440, w); blockPalette.style.width = state.sizes.paletteWidth + 'px';
     });
     makeResizer(rightDockResizer, e => {
       const w = window.innerWidth - e.clientX;
       if (w < 130) { state.inspectorsOpen = state.catalogOpen = false; syncPanels(); return; }
-      rightDock.style.width = Math.min(680, w) + 'px';
+      state.sizes.rightDockWidth = Math.min(680, w); rightDock.style.width = state.sizes.rightDockWidth + 'px';
     });
     makeResizer(rightSplitResizer, e => {
       const r = rightDock.getBoundingClientRect();
@@ -708,23 +716,22 @@ with open("notes.txt", "r") as f:
     makeResizer(outputScreenResizer, e => {
       const ws = centerWorkspace.getBoundingClientRect();
       const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-      document.documentElement.style.setProperty('--screen-w', pct + '%');
-      document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+      state.sizes.screenPct = pct; state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--screen-w', pct + '%'); state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--focus-col-w', pct + '%');
     });
     makeResizer(consoleResizer, e => {
       const ws = centerWorkspace.getBoundingClientRect();
       if (state.focus && !state.screenOpen && !isMobile()) {
         const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-        document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+        state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--focus-col-w', pct + '%');
       } else {
         const h = Math.max(75, Math.min(ws.height * 0.78, Math.round(ws.bottom - e.clientY)));
-        document.documentElement.style.setProperty('--console-h', h + 'px');
+        state.sizes.consoleHeight = h; document.documentElement.style.setProperty('--console-h', h + 'px');
       }
     });
 
-    $('btnConsoleExpand').onclick = () => document.documentElement.style.setProperty('--console-h', Math.round(centerWorkspace.clientHeight * 0.55) + 'px');
-    $('btnConsoleShrink').onclick = () => document.documentElement.style.setProperty('--console-h', '95px');
-    $('btnConsoleResetSize').onclick = () => document.documentElement.style.setProperty('--console-h', '215px');
+    $('btnConsoleExpand').onclick = () => { state.sizes.consoleHeight = Math.round(centerWorkspace.clientHeight * 0.55); document.documentElement.style.setProperty('--console-h', state.sizes.consoleHeight + 'px'); saveSettings(); };
+    $('btnConsoleShrink').onclick = () => { state.sizes.consoleHeight = 95; document.documentElement.style.setProperty('--console-h', '95px'); saveSettings(); };
+    $('btnConsoleResetSize').onclick = () => { state.sizes.consoleHeight = 215; document.documentElement.style.setProperty('--console-h', '215px'); saveSettings(); };
 
     function classifyPy(raw) {
       const t = raw.trim();
@@ -851,8 +858,8 @@ with open("notes.txt", "r") as f:
       }
     }
 
-    $('btnSwitchBlocks').onclick = () => { state.mode = 'block'; $('btnSwitchBlocks').classList.add('active'); $('btnSwitchText').classList.remove('active'); $('textEditorWrap').style.display = 'none'; $('blockEditorWrap').style.display = 'block'; renderTextToBlocks(codeTextarea.value); };
-    $('btnSwitchText').onclick = () => { if (state.mode === 'block') syncBlocksToText(false); state.mode = 'manual'; $('btnSwitchText').classList.add('active'); $('btnSwitchBlocks').classList.remove('active'); $('textEditorWrap').style.display = 'flex'; $('blockEditorWrap').style.display = 'none'; applyHighlights(); };
+    $('btnSwitchBlocks').onclick = () => { state.mode = 'block'; saveSettings(); $('btnSwitchBlocks').classList.add('active'); $('btnSwitchText').classList.remove('active'); $('textEditorWrap').style.display = 'none'; $('blockEditorWrap').style.display = 'block'; renderTextToBlocks(codeTextarea.value); };
+    $('btnSwitchText').onclick = () => { if (state.mode === 'block') syncBlocksToText(false); state.mode = 'manual'; saveSettings(); $('btnSwitchText').classList.add('active'); $('btnSwitchBlocks').classList.remove('active'); $('textEditorWrap').style.display = 'flex'; $('blockEditorWrap').style.display = 'none'; applyHighlights(); };
     $('btnFormatCode').onclick = () => {
       if (state.mode === 'block') syncBlocksToText(false);
       let ind = 0;
@@ -1242,10 +1249,7 @@ with open("notes.txt", "r") as f:
       svg.setAttribute('height', String(y + 20));
     }
 
-    function syncAll() { 
-      renderFlowchart(); 
-      applyHighlights(); 
-    }
+    function syncAll() { renderFlowchart(); applyHighlights(); saveCode(); }
 
     function resetAll(clearCon = false) {
       state.executionId++; state.running = state.paused = state.skipToIO = false; state.pc = 0; state.program = null;
@@ -1290,11 +1294,11 @@ with open("notes.txt", "r") as f:
     $('btnSkipIO').onclick = () => { state.skipToIO = true; if (!state.running || state.paused) { state.paused = false; if (!state.running) { resetAll(false); state.running = true; } $('btnRun').textContent = '⏸ Pause'; runLoop(state.executionId); } };
     $('btnResetConsole').onclick = () => resetAll(true);
     $('btnClearCode').onclick = () => { pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
-    $('speedSlider').oninput = e => state.speed = Number(e.target.value);
+    $('speedSlider').oninput = e => { state.speed = Number(e.target.value); saveSettings(); };
 
     document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+      b.classList.add('active'); $(b.dataset.tab).classList.add('active'); state.activeTab = b.dataset.tab; saveSettings();
     });
 
     function renderCatalog(q = '') {
@@ -1348,11 +1352,19 @@ with open("notes.txt", "r") as f:
     function enforceMobileDrawers() {
       if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); }
     }
+    loadSettings();
     enforceMobileDrawers();
     window.addEventListener('resize', enforceMobileDrawers);
     window.addEventListener('load', enforceMobileDrawers);
-    codeTextarea.value = CODE_PRESETS[0].code; undo.cur = codeTextarea.value;
+    try {
+      const savedCode = localStorage.getItem(CODE_KEY);
+      codeTextarea.value = (savedCode !== null) ? savedCode : CODE_PRESETS[0].code;
+    } catch (_) {
+      codeTextarea.value = CODE_PRESETS[0].code;
+    }
+    undo.cur = codeTextarea.value;
     applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
+    if (state.mode === 'block') $('btnSwitchBlocks').click();
 
     function initAppEnvironment() {
       const isAndroidApp = typeof window.AndroidBridge !== "undefined";
