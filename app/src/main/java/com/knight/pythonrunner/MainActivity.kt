@@ -30,7 +30,6 @@ class MainActivity : AppCompatActivity() {
             val json = JSONObject()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try {
-                    // Extract system dynamic Monet colors
                     val accentColor = resources.getColor(android.R.color.system_accent1_200, theme)
                     val primaryColor = resources.getColor(android.R.color.system_accent1_700, theme)
                     val bgColor = resources.getColor(android.R.color.system_neutral1_900, theme)
@@ -99,7 +98,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                view?.evaluateJavascript("if (typeof initMaterialYou === 'function') initMaterialYou();", null)
+                view?.evaluateJavascript("if (typeof initAppEnvironment === 'function') initAppEnvironment();", null)
             }
         }
 

@@ -16,7 +16,7 @@
       --primary: #27272a; --accent: #ffffff; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
       --color-comment: #71717a; --color-var: #60a5fa; --color-io: #34d399; --color-sel: #fbbf24;
       --color-iter: #fb7185; --color-arr: #a78bfa; --color-file: #2dd4bf; --color-sub: #fda4af; --color-gfx: #38bdf8;
-      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); --display-scale: 1; --code-line: 20px;
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1); --display-scale: 1; --code-line: 20px;
       --screen-w: 44%; --focus-col-w: 48%; --console-h: 215px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
@@ -31,9 +31,45 @@
     }
     body { display: flex; flex-direction: column; }
     a { color: inherit; text-decoration: none; }
-    .no-transition { transition: none !important; }
+    .no-transition, .no-transition * { transition: none !important; }
 
-    /* HEADER */
+    /* DEFAULT (WEBSITE): Show Install button, hide Material You button */
+    #btnMaterialYou { display: none !important; }
+    #footerInstallBtn { display: inline-flex !important; }
+
+    /* ANDROID APK ONLY: Show Material You button, hide Install button */
+    body.is-android-app #btnMaterialYou { display: inline-flex !important; }
+    body.is-android-app #footerInstallBtn { display: none !important; }
+
+    /* FULL MATERIAL YOU THEME (MATCHES IMAGE 3) */
+    body.mat-you {
+      --accent: var(--my-accent, #7dd3fc) !important;
+      --border-focus: var(--my-accent, #7dd3fc) !important;
+      --color-var: var(--my-accent, #7dd3fc) !important;
+      --color-gfx: var(--my-accent, #7dd3fc) !important;
+      --color-io: var(--my-accent, #7dd3fc) !important;
+    }
+    body.mat-you .btn.active-toggle,
+    body.mat-you .switch-mode-btn.active,
+    body.mat-you #btnMaterialYou.active-toggle {
+      background: var(--my-accent, #7dd3fc) !important;
+      color: #0c0c0e !important;
+      border-color: var(--my-accent, #7dd3fc) !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35) !important;
+    }
+    body.mat-you .btn-primary {
+      background: var(--my-accent, #7dd3fc) !important;
+      color: #0c0c0e !important;
+      border-color: var(--my-accent, #7dd3fc) !important;
+      font-weight: 700 !important;
+    }
+    body.mat-you .block-label { color: var(--my-accent, #7dd3fc) !important; }
+    body.mat-you .stack-block::before { background: var(--my-accent, #7dd3fc) !important; }
+    body.mat-you .status-badge { border-color: var(--my-accent, #7dd3fc) !important; color: var(--my-accent, #7dd3fc) !important; }
+    body.mat-you .stack-block.active-exec { border-color: var(--my-accent, #7dd3fc) !important; box-shadow: 0 0 0 2px var(--my-accent, #7dd3fc) !important; }
+    body.mat-you .manual-line-overlay.exec-line { border-left: 3px solid var(--my-accent, #7dd3fc) !important; }
+
     header {
       background: var(--bg-panel); border-bottom: 1px solid var(--border);
       min-height: calc(44px * var(--display-scale)); padding: calc(5px * var(--display-scale)) calc(8px * var(--display-scale));
@@ -51,22 +87,22 @@
       background: #202024; color: var(--text); border: 1px solid var(--border);
       padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 500; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      transition: background-color 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth), transform 0.12s var(--ease-smooth), box-shadow 0.16s var(--ease-smooth);
       white-space: nowrap; flex-shrink: 0;
     }
-    .btn:active { transform: scale(0.96); }
+    .btn:active { transform: scale(0.95); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
     .btn-primary { background: #27272a; border-color: #3f3f46; color: #fff; }
     .btn-warning { background: rgba(245,158,11,0.14); border-color: var(--warning); color: #fbbf24; }
     .btn-danger { background: rgba(239,68,68,0.14); border-color: var(--danger); color: #f87171; }
     .btn-icon { padding: 4px 7px; }
-    .btn.active-toggle, .switch-mode-btn.active { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: #fff; }
+    .btn.active-toggle, .switch-mode-btn.active { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.06); }
     @media (hover: hover) and (pointer: fine) {
       .btn:hover:not(:disabled) { background: #fff; border-color: #fff; color: #121212; }
       .btn-warning:hover:not(:disabled) { background: var(--warning); color: #121212; border-color: var(--warning); }
       .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
       .dropdown-content button:hover { background: #27272a; color: #fff; }
-      .palette-item:hover { border-color: #444; background: #27272b; }
+      .palette-item:hover { border-color: #555; background: #26262b; transform: translateY(-1px); }
       .palette-add-btn:hover { background: #fff; color: #121212; border-color: #fff; }
       .block-act-btn:hover { background: #27272a; color: #fff; }
       .block-act-btn.del:hover { color: #f87171; }
@@ -75,19 +111,19 @@
     header #btnPresetMenu { width: calc(104px * var(--display-scale)); height: calc(29px * var(--display-scale)); padding: 0 calc(8px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); justify-content: space-between; }
     header #btnFileMenu { width: calc(30px * var(--display-scale)); min-width: calc(30px * var(--display-scale)); padding: 0; }
     .preset-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
-    .preset-btn-arrow { font-size: 8px; margin-left: 4px; transition: transform 0.18s var(--ease-smooth); }
+    .preset-btn-arrow { font-size: 8px; margin-left: 4px; transition: transform 0.2s var(--ease-smooth); }
     #presetDropdown.show .preset-btn-arrow { transform: rotate(180deg); }
 
     .dropdown { position: relative; display: inline-flex; flex-shrink: 0; }
     .dropdown-content {
       position: fixed; background: var(--bg-panel); min-width: 195px; max-width: calc(100vw - 16px);
-      border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 14px 30px rgba(0,0,0,0.65); z-index: 500;
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 14px 32px rgba(0,0,0,0.7); z-index: 500;
       overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none;
-      transform: translate3d(0, -6px, 0) scale(0.98);
-      transition: transform 0.16s var(--ease-smooth), opacity 0.14s ease, visibility 0s linear 0.16s;
+      transform: translate3d(0, -8px, 0) scale(0.97);
+      transition: transform 0.2s var(--ease-smooth), opacity 0.18s ease, visibility 0s linear 0.2s;
     }
-    .dropdown.show .dropdown-content { visibility: visible; opacity: 1; pointer-events: auto; transform: translate3d(0,0,0) scale(1); transition: transform 0.16s var(--ease-smooth), opacity 0.14s ease, visibility 0s; }
-    .dropdown-content button { width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text); text-align: left; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dropdown.show .dropdown-content { visibility: visible; opacity: 1; pointer-events: auto; transform: translate3d(0,0,0) scale(1); transition: transform 0.2s var(--ease-smooth), opacity 0.18s ease, visibility 0s; }
+    .dropdown-content button { width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text); text-align: left; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; transition: background 0.14s ease; }
     .dropdown-content button.active-preset { background: rgba(255,255,255,0.14); font-weight: 700; }
     .dropdown-sep { height: 1px; background: var(--border); margin: 2px 0; }
 
@@ -96,30 +132,19 @@
       font-size: calc(10.5px * var(--display-scale)); color: var(--text-muted); padding: 0 calc(8px * var(--display-scale));
       height: calc(29px * var(--display-scale)); border-radius: 6px; background: #18181b; border: 1px solid var(--border);
     }
-    .speed-slider input { width: calc(40px * var(--display-scale)); accent-color: #fff; cursor: pointer; }
-
-    /* WORKSPACE & RESIZERS */
-    .app-workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
-    .panel-resizer-v {
-      width: 6px; background: #151518; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
-      cursor: col-resize; display: flex; align-items: center; justify-content: center; flex-shrink: 0; user-select: none; touch-action: none; z-index: 30;
-    }
-    .panel-resizer-v::after { content: ''; width: 2px; height: 36px; background: #444; border-radius: 2px; }
-    .panel-resizer-v:hover, .panel-resizer-v.dragging { background: #fff; }
-    .panel-resizer-v:hover::after, .panel-resizer-v.dragging::after { background: #121212; height: 48px; }
-    .panel-resizer-v.hidden { width: 0; border: none; opacity: 0; pointer-events: none; overflow: hidden; }
+    .speed-slider input { width: c none; overflow: hidden; }
 
     .panel-resizer-h {
       height: 7px; background: #18181b; border-top: 1px solid var(--border); border-bottom: 1px solid #141416;
       cursor: row-resize; display: flex; align-items: center; justify-content: center; user-select: none; touch-action: none; z-index: 30; flex-shrink: 0;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
     }
-    .panel-resizer-h::after { content: ''; width: 36px; height: 3px; background: #444; border-radius: 2px; }
-    .panel-resizer-h:hover, .panel-resizer-h.dragging { background: #fff; }
-    .panel-resizer-h:hover::after, .panel-resizer-h.dragging::after { background: #121212; width: 50px; }
+    .panel-resizer-h::after { content: ''; width: 36px; height: 3px; background: #444; border-radius: 2px; transition: width 0.18s var(--ease-smooth), background 0.18s ease; }
+    .panel-resizer-h:hover, .panel-resizer-h.dragging { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.25); }
+    .panel-resizer-h:hover::after, .panel-resizer-h.dragging::after { background: #121212; width: 52px; }
     .panel-resizer-h.hidden { height: 0; border: none; opacity: 0; pointer-events: none; overflow: hidden; }
 
-    /* PALETTE */
-    .block-palette-panel { width: 255px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; -webkit-overflow-scrolling: touch; }
+    .block-palette-panel { width: 255px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; -webkit-overflow-scrolling: touch; transition: width 0.26s var(--ease-smooth), opacity 0.22s ease; }
     .panel-top-header {
       padding: 9px 12px; font-family: 'Lexend Mega', sans-serif; font-weight: 700; font-size: 10px;
       text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--border);
@@ -131,10 +156,11 @@
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px 6px 11px;
       font-family: 'JetBrains Mono', monospace; font-size: calc(11px * var(--display-scale)); margin-bottom: 5px;
       cursor: grab; user-select: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
     .palette-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px; border-radius: 6px 0 0 6px; }
     .palette-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .palette-add-btn { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: #18181b; color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .palette-add-btn { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: #18181b; color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background 0.12s ease; }
     .group-comments .palette-group-title { color: var(--color-comment); } .group-comments .palette-item::before { background: var(--color-comment); }
     .group-var .palette-group-title { color: var(--color-var); } .group-var .palette-item::before { background: var(--color-var); }
     .group-io .palette-group-title { color: var(--color-io); } .group-io .palette-item::before { background: var(--color-io); }
@@ -145,31 +171,37 @@
     .group-sub .palette-group-title { color: var(--color-sub); } .group-sub .palette-item::before { background: var(--color-sub); }
     .group-gfx .palette-group-title { color: var(--color-gfx); } .group-gfx .palette-item::before { background: var(--color-gfx); }
 
-    /* CENTER WORKSPACE + OUTPUT SCREEN LAYOUT */
     .center-workspace {
       flex: 1; min-width: 0; min-height: 0; background: var(--bg-dark);
       display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto var(--console-h); overflow: hidden;
+      transition: grid-template-columns 0.28s var(--ease-smooth);
     }
     .editor-container { grid-column: 1; grid-row: 1; min-height: 80px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
     #outputScreenResizer { display: none; }
-    #outputScreenPanel { display: none; flex-direction: column; min-width: 120px; min-height: 80px; background: #101012; overflow: hidden; }
-    #consoleResizer { grid-column: 1; grid-row: 2; }
-    .console-panel { grid-column: 1; grid-row: 3; min-height: 75px; min-width: 0; background: #0f0f11; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* 1. Normal mode + Screen OPEN: Screen NEXT TO code, ABOVE console */
+    #outputScreenPanel {
+      display: none; flex-direction: column; min-width: 120px; min-height: 80px; background: #101012; overflow: hidden;
+      opacity: 0; transform: scale(0.97);
+      transition: opacity 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+    }
+    #consoleResizer { grid-column: 1; grid-row: 2; }
+    .console-panel {
+      grid-column: 1; grid-row: 3; min-height: 75px; min-width: 0; background: #0f0f11;
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: height 0.24s var(--ease-smooth);
+    }
+
     body.screen-open:not(.focus-mode) .center-workspace {
       grid-template-columns: 1fr auto var(--screen-w);
       grid-template-rows: 1fr auto var(--console-h);
     }
     body.screen-open:not(.focus-mode) .editor-container { grid-column: 1; grid-row: 1; }
     body.screen-open:not(.focus-mode) #outputScreenResizer { display: flex; grid-column: 2; grid-row: 1; }
-    body.screen-open:not(.focus-mode) #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; }
+    body.screen-open:not(.focus-mode) #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; opacity: 1; transform: scale(1); }
     body.screen-open:not(.focus-mode) #consoleResizer { grid-column: 1 / 4; grid-row: 2; }
     body.screen-open:not(.focus-mode) .console-panel { grid-column: 1 / 4; grid-row: 3; }
 
-    /* 2. Focus mode */
     @media (min-width: 861px) {
-      .block-palette-panel, .right-dock { transition: width 0.22s var(--ease-smooth), opacity 0.18s ease; }
       .block-palette-panel.collapsed, .right-dock.collapsed { width: 0 !important; opacity: 0; pointer-events: none; overflow: hidden; }
       body.focus-mode .block-palette-panel, body.focus-mode #paletteResizer, body.focus-mode .right-dock, body.focus-mode #rightDockResizer { display: none !important; }
 
@@ -179,22 +211,20 @@
       body.focus-mode:not(.screen-open) #consoleResizer::after { width: 3px; height: 36px; }
       body.focus-mode:not(.screen-open) .console-panel { grid-column: 3; grid-row: 1; height: 100%; }
 
-      /* Focus mode + Screen OPEN: Screen ABOVE console, RIGHT OF code */
       body.focus-mode.screen-open .center-workspace { grid-template-columns: 1fr auto var(--focus-col-w); grid-template-rows: 1fr auto var(--console-h); }
       body.focus-mode.screen-open .editor-container { grid-column: 1; grid-row: 1 / 4; }
       body.focus-mode.screen-open #outputScreenResizer { display: flex; grid-column: 2; grid-row: 1 / 4; }
-      body.focus-mode.screen-open #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; }
+      body.focus-mode.screen-open #outputScreenPanel { display: flex; grid-column: 3; grid-row: 1; opacity: 1; transform: scale(1); }
       body.focus-mode.screen-open #consoleResizer { grid-column: 3; grid-row: 2; }
       body.focus-mode.screen-open .console-panel { grid-column: 3; grid-row: 3; }
     }
 
-    /* EDITORS & BLOCKS */
     .text-editor-wrap { display: flex; flex: 1; height: 100%; background: #121212; overflow: hidden; position: relative; }
     .line-numbers { width: 48px; background: #0f0f11; color: #55555c; font-family: 'JetBrains Mono', monospace; font-size: calc(11.5px * var(--display-scale)); line-height: var(--code-line); text-align: right; padding: 10px 8px; border-right: 1px solid var(--border); overflow: hidden; flex-shrink: 0; z-index: 2; }
     .ln-line { height: var(--code-line); line-height: var(--code-line); }
     .line-num-err { display: inline-block; width: 100%; background: rgba(239,68,68,0.25); color: #fca5a5; font-weight: 700; border-radius: 3px; padding-right: 2px; }
     .editor-textarea-layer { position: relative; flex: 1; display: flex; overflow: hidden; }
-    .manual-line-overlay { position: absolute; left: 0; right: 0; height: var(--code-line); pointer-events: none; display: none; z-index: 1; transition: top 0.12s var(--ease-smooth); }
+    .manual-line-overlay { position: absolute; left: 0; right: 0; height: var(--code-line); pointer-events: none; display: none; z-index: 1; transition: top 0.16s var(--ease-smooth); }
     .manual-line-overlay.exec-line { display: block; background: rgba(255,255,255,0.08); border-left: 3px solid #fff; }
     .manual-line-overlay.error-line { display: block; background: rgba(239,68,68,0.22); border-left: 3px solid #ef4444; }
     .code-textarea { position: relative; z-index: 2; flex: 1; background: transparent; color: #f1f1f1; font-family: 'JetBrains Mono', monospace; font-size: calc(13px * var(--display-scale)); line-height: var(--code-line); padding: 10px; border: none; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 4; }
@@ -205,14 +235,14 @@
     .logic-stack { display: flex; flex-direction: column; gap: 6px; min-height: 220px; padding-bottom: 60px; position: relative; }
     .logic-stack-empty { border: 2px dashed var(--border); border-radius: 8px; padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 11.5px; }
 
-    @keyframes blockPopIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes blockPopIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slotFadeIn { from { opacity: 0; transform: scaleY(0.85); } to { opacity: 1; transform: scaleY(1); } }
     .stack-block {
       background: #1c1c20; border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px 7px 11px;
       color: #fff; font-family: 'JetBrains Mono', monospace; font-size: calc(12px * var(--display-scale));
       display: flex; align-items: center; flex-wrap: wrap; gap: 6px; position: relative;
-      animation: blockPopIn 0.16s var(--ease-smooth);
-      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      animation: blockPopIn 0.2s var(--ease-smooth);
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .stack-block::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px; border-radius: 7px 0 0 7px; }
     .stack-block.dragging-source { display: none; }
@@ -226,8 +256,8 @@
     .stack-block.file-block::before { background: var(--color-file); } .stack-block.sub-block::before { background: var(--color-sub); }
     .stack-block.comment-block::before { background: var(--color-comment); } .stack-block.gfx-block::before { background: var(--color-gfx); }
 
-    .drop-slot-placeholder { height: 36px; border-radius: 7px; border: 2px dashed #fff; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; animation: slotFadeIn 0.12s var(--ease-smooth); }
-    .drag-floating-clone { position: fixed; pointer-events: none; z-index: 9999; background: #202024; border: 1px solid #fff; border-radius: 7px; padding: 8px 14px; color: #f1f1f1; font-family: 'JetBrains Mono', monospace; font-size: 12px; box-shadow: 0 14px 32px rgba(0,0,0,0.7); opacity: 0.96; transform: translate3d(-24px, -50%, 0) scale(1.02); max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drop-slot-placeholder { height: 36px; border-radius: 7px; border: 2px dashed #fff; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; animation: slotFadeIn 0.15s var(--ease-smooth); }
+    .drag-floating-clone { position: fixed; pointer-events: none; z-index: 9999; background: #202024; border: 1px solid #fff; border-radius: 7px; padding: 8px 14px; color: #f1f1f1; font-family: 'JetBrains Mono', monospace; font-size: 12px; box-shadow: 0 16px 36px rgba(0,0,0,0.75); opacity: 0.96; transform: translate3d(-24px, -50%, 0) scale(1.02); max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .drag-handle { color: #55555c; cursor: grab; padding: 4px 5px; font-size: 13px; line-height: 1; user-select: none; touch-action: none; border-radius: 4px; }
     .block-line-num { font-size: 10px; color: #55555c; min-width: 18px; text-align: right; user-select: none; }
     .block-label { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: calc(11px * var(--display-scale)); white-space: nowrap; }
@@ -240,13 +270,11 @@
     .block-action-btns { display: flex; align-items: center; gap: 2px; margin-left: auto; }
     .block-act-btn { background: transparent; border: none; color: #666; cursor: pointer; font-size: 11px; padding: 4px 5px; border-radius: 4px; }
 
-    /* SCREEN CANVAS */
-    .screen-canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; background: #0c0c0e; overflow: auto; position: relative; }
-    .canvas-stack { position: relative; display: inline-flex; max-width: 100%; max-height: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.5); }
+    .screen-canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; background: #0c0c0e; overflow: auto; position: relative; }
+    .canvas-stack { position: relative; display: inline-flex; max-width: 100%; max-height: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.6); transition: box-shadow 0.2s ease; }
     #outputCanvas, #turtleOverlay { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
     #turtleOverlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
 
-    /* CONSOLE */
     .console-header { padding: 6px 12px; background: #161619; border-bottom: 1px solid var(--border); font-family: 'Lexend Mega', sans-serif; font-size: 10px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; user-select: none; }
     .status-badge { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: #fff; }
     .status-badge.waiting { background: rgba(245,158,11,0.2); border-color: var(--warning); color: var(--warning); }
@@ -257,16 +285,15 @@
     .out-err { color: #fca5a5; background: rgba(239,68,68,0.14); border-left: 3px solid #ef4444; padding: 3px 8px; border-radius: 3px; margin: 3px 0; }
     .out-echo { color: #34d399; font-weight: 600; }
     .console-input-row { display: flex; align-items: center; background: #161619; border-top: 1px solid var(--border); padding: 6px 10px; gap: 8px; }
-    .console-input { flex: 1; background: #0f0f11; border: 1px solid #333338; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 14px; padding: 5px 8px; border-radius: 6px; outline: none; min-width: 0; }
+    .console-input { flex: 1; background: #0f0f11; border: 1px solid #333338; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 14px; padding: 5px 8px; border-radius: 6px; outline: none; min-width: 0; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
     .console-input:focus, .console-input.input-active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.22); }
     .console-input:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; }
 
-    /* RIGHT DOCK */
-    .right-dock { width: 400px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+    .right-dock { width: 400px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; transition: width 0.26s var(--ease-smooth), opacity 0.22s ease; }
     .inspector-section, .catalog-section { display: flex; flex-direction: column; min-height: 0; overflow: hidden; flex: 1; }
     .inspector-section.collapsed, .catalog-section.collapsed { display: none !important; }
     .tab-bar { display: flex; background: #141416; border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; flex-shrink: 0; }
-    .tab-btn { padding: 8px 11px; background: transparent; border: none; color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tab-btn { padding: 8px 11px; background: transparent; border: none; color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
     .tab-btn.active { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,0.08); }
     .tab-content { flex: 1; display: none; flex-direction: column; overflow: hidden; min-height: 0; }
     .tab-content.active { display: flex; }
@@ -275,8 +302,6 @@
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     table.data-table th { background: #1f1f23; font-family: 'Lexend Giga', sans-serif; font-size: 10.5px; position: sticky; top: 0; }
     table.data-table tr:nth-child(even) { background: #151518; }
-    .python-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #141416; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-muted); }
-    .readonly-code-view { flex: 1; background: #0f0f11; padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: calc(12px * var(--display-scale)); line-height: 1.5; color: #f1f1f1; overflow: auto; white-space: pre; }
     .flowchart-svg-wrap { flex: 1; background: #121214; overflow: auto; padding: 16px 8px; display: flex; justify-content: center; align-items: flex-start; }
 
     .catalog-search-bar { padding: 8px 10px; border-bottom: 1px solid var(--border); background: #141416; }
@@ -289,14 +314,13 @@
     .catalog-desc { font-size: calc(11px * var(--display-scale)); color: #d4d4d8; line-height: 1.45; }
     .catalog-example { background: #0f0f11; border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: calc(10.5px * var(--display-scale)); color: #f1f1f1; white-space: pre-wrap; }
 
-    /* MOBILE DRAWERS */
-    .mobile-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 70; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.22s var(--ease-smooth), visibility 0s linear 0.22s; }
-    .mobile-backdrop.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.22s var(--ease-smooth), visibility 0s; }
+    .mobile-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 70; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.24s var(--ease-smooth), visibility 0s linear 0.24s; }
+    .mobile-backdrop.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.24s var(--ease-smooth), visibility 0s; }
     @media (max-width: 860px) {
       .panel-resizer-v, #btnFocus { display: none !important; }
-      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.24s var(--ease-smooth), opacity 0.18s ease; }
+      .block-palette-panel { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw !important; max-width: 330px; z-index: 80; box-shadow: 8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
       .block-palette-panel.collapsed { transform: translate3d(-105%,0,0); opacity: 0; pointer-events: none; }
-      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.24s var(--ease-smooth), opacity 0.18s ease; }
+      .right-dock { position: fixed; top: 0; bottom: 0; right: 0; width: 82vw !important; max-width: 420px; z-index: 80; box-shadow: -8px 0 28px rgba(0,0,0,0.65); transform: translate3d(0,0,0); transition: transform 0.26s var(--ease-smooth), opacity 0.2s ease; }
       .right-dock.collapsed { transform: translate3d(105%,0,0); opacity: 0; pointer-events: none; }
       body.screen-open .center-workspace { display: flex !important; flex-direction: column !important; }
       body.screen-open .editor-container { flex: 1 1 200px !important; min-height: 150px; }
@@ -305,7 +329,6 @@
       body.screen-open .console-panel { height: 170px !important; flex-shrink: 0; }
     }
 
-    /* FOOTER */
     .app-footer {
       background: var(--bg-panel); border-top: 1px solid var(--border);
       min-height: calc(44px * var(--display-scale)); padding: calc(5px * var(--display-scale)) calc(10px * var(--display-scale));
@@ -320,7 +343,7 @@
     .app-footer-sep { color: #444; }
     .footer-zoom-controls { display: inline-flex; align-items: center; gap: calc(4px * var(--display-scale)); margin-left: auto; flex-shrink: 0; }
     .footer-size-btn { width: calc(29px * var(--display-scale)); height: calc(29px * var(--display-scale)); padding: 0; font-size: calc(13px * var(--display-scale)); font-weight: 700; border-radius: 6px; }
-    .app-footer a.footer-home-btn { height: calc(29px * var(--display-scale)); padding: 0 calc(9px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); color: var(--text); border-radius: 6px; }
+    .app-footer a.footer-home-btn, .app-footer button.footer-home-btn { height: calc(29px * var(--display-scale)); padding: 0 calc(9px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); color: var(--text); border-radius: 6px; }
     .footer-right-sep { width: 1px; height: calc(20px * var(--display-scale)); background: var(--border); margin: 0 2px; }
   </style>
 </head>
@@ -343,26 +366,7 @@
       <button class="btn" id="btnFormatCode">✦ Format</button>
     </div>
     <div class="header-gap-divider"><span></span></div>
-    <div class="header-group">
-      <button class="btn btn-primary" id="btnRun">▶ Run</button>
-      <button class="btn" id="btnStep">⏭ Step</button>
-      <button class="btn" id="btnSkipIO">⏩ Skip to I/O</button>
-    </div>
-    <div class="header-gap-divider"><span></span></div>
-    <div class="header-group">
-      <button class="btn" id="btnResetConsole">↺ Reset</button>
-      <button class="btn" id="btnUndo" disabled>↶ Undo</button>
-      <button class="btn btn-danger" id="btnClearCode">✕ Clear</button>
-    </div>
-    <div class="header-gap-divider"><span></span></div>
-    <div class="header-group">
-      <div class="speed-slider"><span>Speed</span><input type="range" id="speedSlider" min="10" max="600" value="320"></div>
-    </div>
-    <div class="header-gap-divider"><span></span></div>
-    <div class="header-right">
-      <button class="btn" id="btnToggleScreen" title="Open Output Screen">🖥 Screen</button>
-      <button class="btn" id="btnToggleCatalog">▤ Catalog</button>
-      <button class="btn active-toggle" id="btnToggleRightPanel">◨ Inspectors</button>
+    <div class="header-gr id="btnToggleRightPanel">◨ Inspectors</button>
       <button class="btn" id="btnFocus">⛶ Focus</button>
       <div class="dropdown" id="fileMenuDropdown">
         <button class="btn" id="btnFileMenu">📁</button>
@@ -460,7 +464,6 @@
           <button class="tab-btn active" data-tab="tabMemory">Memory</button>
           <button class="tab-btn" data-tab="tabArrays">Collections</button>
           <button class="tab-btn" data-tab="tabTrace">Trace</button>
-          <button class="tab-btn" data-tab="tabPseudo">Pseudocode</button>
           <button class="tab-btn" data-tab="tabFlowchart">Flowchart</button>
           <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; padding:2px 6px; font-size:10px;">▶</button>
         </div>
@@ -472,10 +475,6 @@
         </div>
         <div class="tab-content" id="tabTrace">
           <div class="inspector-table-wrap" id="traceWrap"><table class="data-table"><thead><tr><th>Line</th><th>Statement</th><th>State / Changes</th><th>Output</th></tr></thead><tbody id="traceTableBody"><tr><td colspan="4" style="text-align:center; color:#64748b;">Run or step to record trace</td></tr></tbody></table></div>
-        </div>
-        <div class="tab-content" id="tabPseudo">
-          <div class="python-toolbar"><span>Auto-transpiled Cambridge Pseudocode</span><button class="btn" id="btnCopyPseudo" style="padding:2px 7px; font-size:10.5px;">📋 Copy</button></div>
-          <div class="readonly-code-view" id="pseudoCodeView"></div>
         </div>
         <div class="tab-content" id="tabFlowchart">
           <div class="flowchart-svg-wrap"><svg id="flowchartSvg" width="360" height="400"></svg></div>
@@ -496,15 +495,17 @@
     <div class="footer-center-info">
       <span>Made by Knight (Eques)</span>
       <span class="app-footer-sep">•</span>
-      <a href="https://github.com/Knight-abc123/Yet-Another-Psuedo-Runner" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/Knight-abc123/Python-IDE" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
     <span class="footer-zoom-controls">
       <button type="button" class="btn footer-size-btn" id="btnZoomOut" title="Decrease size">-</button>
       <button type="button" class="btn footer-size-btn" id="btnZoomIn" title="Increase size">+</button>
       <span class="footer-right-sep" aria-hidden="true"></span>
+      <button type="button" class="btn footer-home-btn" id="btnMaterialYou">🎨 You</button>
       <a href="mailto:knight.eg@tuta.io?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
       <a href="/pseudo" class="btn footer-home-btn">Pseudo</a>
       <a href="/" class="btn footer-home-btn">Home</a>
+      <a href="/python/install" class="btn footer-home-btn" id="footerInstallBtn">Install</a>
     </span>
   </footer>
 
@@ -594,20 +595,7 @@ with open("notes.txt", "r") as f:
         { syntax: 'data = {"k": "v"}', insertCode: 'data = {}', def: 'Key-value dictionary.', example: 'counts["a"] = 1' }
       ]},
       { category: 'Functions', color: 'var(--color-sub)', items: [
-        { syntax: 'def name(args):', insertCode: 'def greet(name):', def: 'Defines a reusable Python function.', example: 'def sq(n):\n    return n * n' },
-        { syntax: 'return val', insertCode: '    return value', def: 'Returns a value from a function.', example: 'return total' }
-      ]},
-      { category: 'Output Screen (Turtle)', color: 'var(--color-gfx)', items: [
-        { syntax: 'turtle.forward(d)', insertCode: 'turtle.forward(80)', def: 'Moves turtle forward drawing on the Output Screen.', example: 'turtle.forward(100)' },
-        { syntax: 'turtle.right(deg)', insertCode: 'turtle.right(90)', def: 'Turns turtle right/left by degrees.', example: 'turtle.right(90)' },
-        { syntax: 'turtle.color(hex)', insertCode: 'turtle.color("#38bdf8")', def: 'Changes turtle pen color.', example: 'turtle.color("#34d399")' },
-        { syntax: 'turtle.circle(r)', insertCode: 'turtle.circle(40)', def: 'Draws a circle with radius r.', example: 'turtle.circle(50)' }
-      ]}
-    ];
-
-    const state = {
-      mode: 'manual', focus: false, screenOpen: false, paletteOpen: true, inspectorsOpen: true, catalogOpen: false,
-      speed: 320, activeTab: 'tabMemory',
+        { syntax: 'def name(args):', insertCode: 'def greet(name):', def: 'Defines a reusable Python function.', example: 'd, activeTab: 'tabMemory',
       sizes: { paletteWidth: 255, rightDockWidth: 390, screenPct: 44, inspectorSplitRatio: 0.52, consoleHeight: 215, displayScale: 1 },
       running: false, paused: false, skipToIO: false, executionId: 0, pc: 0, lines: [], program: null,
       env: {}, files: {}, loopStack: [], traceHistory: [], pendingInputResolver: null, errorLineIdx: -1, execLineIdx: -1
@@ -625,7 +613,6 @@ with open("notes.txt", "r") as f:
     const getLineH = () => Math.round(20 * state.sizes.displayScale);
     const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-    // --- UNDO STACK ---
     const undo = { stack: [], cur: '', restoring: false };
     function pushUndo(val) {
       if (undo.restoring || val === undo.cur) return;
@@ -640,7 +627,6 @@ with open("notes.txt", "r") as f:
       $('btnUndo').disabled = !undo.stack.length; undo.restoring = false;
     };
 
-    // --- SCALE & LAYOUT ---
     function applyScale() {
       const sc = Math.max(0.8, Math.min(1.5, Number(state.sizes.displayScale.toFixed(2))));
       state.sizes.displayScale = sc;
@@ -691,7 +677,6 @@ with open("notes.txt", "r") as f:
     $('btnFocus').onclick = () => { if (!isMobile()) { state.focus = !state.focus; syncPanels(); } };
     mobileBackdrop.onclick = () => { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); };
 
-    // --- POINTER-CAPTURED RESIZERS ---
     function makeResizer(el, onDrag) {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault(); el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
@@ -736,11 +721,11 @@ with open("notes.txt", "r") as f:
         document.documentElement.style.setProperty('--console-h', h + 'px');
       }
     });
+
     $('btnConsoleExpand').onclick = () => document.documentElement.style.setProperty('--console-h', Math.round(centerWorkspace.clientHeight * 0.55) + 'px');
     $('btnConsoleShrink').onclick = () => document.documentElement.style.setProperty('--console-h', '95px');
     $('btnConsoleResetSize').onclick = () => document.documentElement.style.setProperty('--console-h', '215px');
 
-    // --- PYTHON BLOCKS & DRAG-AND-DROP ---
     function classifyPy(raw) {
       const t = raw.trim();
       if (t.startsWith('#')) return { cls: 'comment-block', badge: '#', kind: 'COMMENT' };
@@ -848,23 +833,7 @@ with open("notes.txt", "r") as f:
           if (pDrag.ph && pDrag.ph.parentNode) {
             if (mode === 'palette') {
               if (state.mode === 'manual') insertCode(code);
-              else { const nb = createPyBlock(code, 0); logicStack.insertBefore(nb, pDrag.ph); }
-            } else if (srcBlock) {
-              srcBlock.classList.remove('dragging-source'); logicStack.insertBefore(srcBlock, pDrag.ph);
-            }
-          } else if (srcBlock) srcBlock.classList.remove('dragging-source');
-          pDrag.ph?.remove(); pDrag.clone?.remove(); pDrag.active = false;
-          if (state.mode === 'block') syncBlocksToText(true);
-        };
-        window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
-      });
-    }
-
-    document.querySelectorAll('.palette-item').forEach(item => {
-      const code = item.dataset.code;
-      item.querySelector('.palette-add-btn').onclick = (e) => { e.stopPropagation(); insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } };
-      attachPointerDrag(item, 'palette', code, null);
-      item.onclick = (e) => { if (!e.target.closest('.palette-add-btn') && !pDrag.active) { insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } } };
+              else { const nb = createPyBlock(code, 0); logicStack if (isMobile()) { state.paletteOpen = false; syncPanels(); } } };
     });
 
     function insertCode(code) {
@@ -898,7 +867,6 @@ with open("notes.txt", "r") as f:
       if (state.mode === 'block') renderTextToBlocks(out);
     };
 
-    // --- CANVAS TURTLE OUTPUT SCREEN ---
     const outCanvas = $('outputCanvas'), outCtx = outCanvas.getContext('2d');
     const ovCanvas = $('turtleOverlay'), ovCtx = ovCanvas.getContext('2d');
     let showGrid = false;
@@ -978,7 +946,6 @@ with open("notes.txt", "r") as f:
       Turtle: () => PY_TURTLE
     };
 
-    // --- PYTHON 3 INTERPRETER ---
     const PY_BUILTINS = {
       len: x => Array.isArray(x) || typeof x === 'string' ? x.length : (x && typeof x === 'object' ? Object.keys(x).length : 0),
       int: x => Math.trunc(Number(x)), float: x => Number(x), str: x => String(x), bool: x => Boolean(x),
@@ -1036,7 +1003,6 @@ with open("notes.txt", "r") as f:
     function evalPyExpr(exprStr, scope) {
       const strs = [];
       let s = exprStr.trim();
-      // Preserve f-strings and normal strings cleanly
       s = s.replace(/f(["'])(.*?)\1/g, (_, q, body) => {
         const tmpl = '`' + body.replace(/`/g, '\\`').replace(/\{([^}]+)\}/g, '${$1}') + '`';
         strs.push(tmpl); return `__S${strs.length - 1}__`;
@@ -1104,33 +1070,13 @@ with open("notes.txt", "r") as f:
       syncOverlay();
       logicStack.querySelectorAll('.stack-block').forEach(el => {
         const li = Number(el.dataset.lineIdx);
-        el.classList.toggle('active-exec', state.errorLineIdx < 0 && state.execLineIdx === li);
-        el.classList.toggle('error-exec', state.errorLineIdx === li);
-      });
-    }
-
-    function waitInput(prompt, id) {
-      if (prompt) logConsole(prompt, 'stdout');
-      return new Promise((res, rej) => {
-        state.pendingInputResolver = v => id === state.executionId ? res(v) : rej(new Error('__ABORT__'));
-        consoleInput.disabled = false; btnSubmitInput.disabled = false;
-        consoleInput.placeholder = prompt || 'Enter input...'; consoleInput.classList.add('input-active');
-        setStatus('INPUT', 'waiting'); setTimeout(() => consoleInput.focus(), 20);
-      });
-    }
-    btnSubmitInput.onclick = () => {
-      if (!state.pendingInputResolver) return;
-      const v = consoleInput.value; consoleInput.value = '';
-      consoleInput.disabled = true; btnSubmitInput.disabled = true; consoleInput.classList.remove('input-active');
-      logConsole('>>> ' + v, 'echo');
-      const r = state.pendingInputResolver; state.pendingInputResolver = null; r(v);
+        el.classList.toggInputResolver = null; r(v);
     };
     consoleInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); btnSubmitInput.click(); } };
 
     async function stepPython(execId) {
       if (!state.program) { state.lines = codeTextarea.value.split('\n'); state.program = compilePython(state.lines); }
 
-      // Check implicit Python loop endings
       while (state.loopStack.length && state.pc >= state.loopStack[state.loopStack.length - 1].endPC) {
         const top = state.loopStack[state.loopStack.length - 1];
         if (top.kind === 'FOR') {
@@ -1237,7 +1183,6 @@ with open("notes.txt", "r") as f:
         evalPyExpr(t, state.env); chg = t; state.pc++;
       }
 
-      // Fix elif/else entry if jumped straight to it via nextOnFalse
       if (state.pc < state.lines.length) {
         const nxt = state.lines[state.pc].trim();
         if (/^elif\s+(.+):$/.test(nxt) && state.pc !== cur + 1) {
@@ -1278,19 +1223,6 @@ with open("notes.txt", "r") as f:
       $('traceWrap').scrollTop = $('traceWrap').scrollHeight;
     }
 
-    function toPseudocode(txt) {
-      return txt.split('\n').map(l => {
-        const ind = (l.match(/^(\s*)/)[1] || '').replace(/    /g, '  ');
-        let t = l.trim(); if (!t) return '';
-        if (t.startsWith('#')) return ind + '// ' + t.slice(1).trim();
-        t = t.replace(/^print\((.*)\)$/, 'OUTPUT $1').replace(/^([a-zA-Z_]\w*)\s*=\s*(?:(?:int|float)\(\s*)?input\(.*\)\s*\)?$/, 'INPUT $1')
-             .replace(/^if\s+(.+):$/, 'IF $1 THEN').replace(/^elif\s+(.+):$/, 'ELSEIF $1 THEN').replace(/^else\s*:$/, 'ELSE')
-             .replace(/^while\s+(.+):$/, 'WHILE $1 DO').replace(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(([^)]+)\):$/, 'FOR $1 <- $2')
-             .replace(/^def\s+(.+):$/, 'FUNCTION $1').replace(/^return\s+(.+)$/, 'RETURN $1').replace(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/, '$1 <- $2');
-        return ind + t;
-      }).join('\n');
-    }
-
     function renderFlowchart() {
       const svg = $('flowchartSvg'); svg.innerHTML = '';
       const nodes = codeTextarea.value.split('\n').map((r, i) => ({ t: r.trim(), i })).filter(x => x.t && !x.t.startsWith('#'));
@@ -1310,7 +1242,10 @@ with open("notes.txt", "r") as f:
       svg.setAttribute('height', String(y + 20));
     }
 
-    function syncAll() { $('pseudoCodeView').textContent = toPseudocode(codeTextarea.value); renderFlowchart(); applyHighlights(); }
+    function syncAll() { 
+      renderFlowchart(); 
+      applyHighlights(); 
+    }
 
     function resetAll(clearCon = false) {
       state.executionId++; state.running = state.paused = state.skipToIO = false; state.pc = 0; state.program = null;
@@ -1357,12 +1292,10 @@ with open("notes.txt", "r") as f:
     $('btnClearCode').onclick = () => { pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
     $('speedSlider').oninput = e => state.speed = Number(e.target.value);
 
-    // --- TABS, CATALOG, PRESETS, FILES ---
     document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); $(b.dataset.tab).classList.add('active');
     });
-    $('btnCopyPseudo').onclick = () => navigator.clipboard?.writeText($('pseudoCodeView').textContent);
 
     function renderCatalog(q = '') {
       const lq = q.trim().toLowerCase(); let h = '';
@@ -1415,6 +1348,54 @@ with open("notes.txt", "r") as f:
     if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; }
     codeTextarea.value = CODE_PRESETS[0].code; undo.cur = codeTextarea.value;
     applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
+
+    function initAppEnvironment() {
+      const isAndroidApp = !!window.AndroidBridge || 
+                           window.location.protocol === 'file:' || 
+                           navigator.userAgent.includes('wv');
+
+      if (isAndroidApp) {
+        document.body.classList.add('is-android-app');
+
+        const btnMatYou = $('btnMaterialYou');
+        if (!btnMatYou) return;
+
+        let isEnabled = localStorage.getItem('python_mat_you') === 'true';
+
+        function applyTheme(enable) {
+          if (!enable) {
+            document.body.classList.remove('mat-you');
+            document.documentElement.style.removeProperty('--my-accent');
+            btnMatYou.classList.remove('active-toggle');
+            if (window.AndroidBridge?.syncSystemBars) window.AndroidBridge.syncSystemBars('#0c0c0e');
+            return;
+          }
+
+          let colors = { accent: '#7dd3fc', primary: '#0369a1', background: '#0c0c0e' };
+          if (window.AndroidBridge?.getMaterialYouColors) {
+            try {
+              colors = JSON.parse(window.AndroidBridge.getMaterialYouColors());
+            } catch (_) {}
+          }
+
+          document.documentElement.style.setProperty('--my-accent', colors.accent || '#7dd3fc');
+          document.body.classList.add('mat-you');
+          btnMatYou.classList.add('active-toggle');
+          if (window.AndroidBridge?.syncSystemBars) window.AndroidBridge.syncSystemBars(colors.background || '#0c0c0e');
+        }
+
+        btnMatYou.onclick = () => {
+          isEnabled = !isEnabled;
+          localStorage.setItem('python_mat_you', String(isEnabled));
+          applyTheme(isEnabled);
+        };
+
+        if (isEnabled) applyTheme(true);
+      }
+    }
+
+    initAppEnvironment();
+    window.addEventListener('DOMContentLoaded', initAppEnvironment);
   </script>
 </body>
 </html>
