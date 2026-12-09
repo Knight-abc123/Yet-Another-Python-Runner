@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -10,16 +12,17 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="true"
             android:windowSoftInputMode="adjustResize" />
 
         <activity-alias
-            android:name=".MainActivityDefault"
+            android:name=".LauncherDefault"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="Python IDE"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,11 +31,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".MainActivityYou"
+            android:name=".LauncherMaterialYou"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_you"
             android:roundIcon="@mipmap/ic_launcher_you"
+            android:label="Python IDE"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
