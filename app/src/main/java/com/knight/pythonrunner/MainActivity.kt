@@ -38,7 +38,7 @@ class MainActivity : AppCompatActivity() {
                     json.put("primary", String.format("#%06X", 0xFFFFFF and primaryColor))
                     json.put("background", String.format("#%06X", 0xFFFFFF and bgColor))
                     return json.toString()
-                } catch (_: Exception) {}
+                } catch (e: Exception) {}
             }
             json.put("accent", "#38bdf8")
             json.put("primary", "#27272a")
@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
                     val insets = WindowCompat.getInsetsController(window, window.decorView)
                     insets.isAppearanceLightStatusBars = false
                     insets.isAppearanceLightNavigationBars = false
-                } catch (_: Exception) {}
+                } catch (e: Exception) {}
             }
         }
     }
