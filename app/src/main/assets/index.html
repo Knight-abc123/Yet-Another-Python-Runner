@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Python 3 Runner</title>
   <meta name="theme-color" content="#18181b" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Python IDE" />
   <link rel="icon" type="image/svg+xml" href="/images/python-favicon.svg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -302,7 +305,11 @@
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     table.data-table th { background: #1f1f23; font-family: 'Lexend Giga', sans-serif; font-size: 10.5px; position: sticky; top: 0; }
     table.data-table tr:nth-child(even) { background: #151518; }
-    .flowchart-svg-wrap { flex: 1; background: #121214; overflow: auto; padding: 16px 8px; display: flex; justify-content: center; align-items: flex-start; }
+    .flowchart-svg-wrap { position: relative; flex: 1; background: #121214; overflow: hidden; touch-action: none; cursor: grab; user-select: none; min-height: 0; }
+    .flowchart-svg-wrap.panning { cursor: grabbing; }
+    .flowchart-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+    .flowchart-zoom-controls { position: absolute; bottom: 10px; right: 10px; z-index: 15; display: flex; align-items: center; gap: 5px; }
+    .flowchart-zoom-btn { width: 30px; height: 30px; padding: 0; font-size: 15px; font-weight: 700; line-height: 1; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
 
     .catalog-search-bar { padding: 8px 10px; border-bottom: 1px solid var(--border); background: #141416; }
     .catalog-search-bar input { width: 100%; background: #0f0f11; border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 6px 9px; font-size: 11.5px; outline: none; }
@@ -350,8 +357,12 @@
     .app-footer a.footer-home-btn, .app-footer button.footer-home-btn { height: calc(29px * var(--display-scale)); padding: 0 calc(9px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); color: var(--text); border-radius: 6px; }
     .footer-right-sep { width: 1px; height: calc(20px * var(--display-scale)); background: var(--border); margin: 0 2px; }
 
-    #btnMaterialYou { display: none !important; }
-    body.is-app-mode #btnMaterialYou { display: inline-flex !important; }
+    .app-only-control, #btnMaterialYou { display: none !important; }
+    body.is-app-mode .app-only-control, body.is-app-mode #btnMaterialYou { display: inline-flex !important; }
+    body.is-app-mode .web-only-control { display: none !important; }
+    body.is-app-mode header { padding-top: max(calc(5px * var(--display-scale)), env(safe-area-inset-top)); }
+    body.is-app-mode .app-footer { padding-bottom: max(calc(5px * var(--display-scale)), env(safe-area-inset-bottom)); }
+    .footer-mat-btn { height: calc(29px * var(--display-scale)); padding: 0 calc(9px * var(--display-scale)); font-size: calc(10.5px * var(--display-scale)); border-radius: 6px; }
 
     body.material-you, body.material-you .app-workspace, body.material-you .center-workspace, body.material-you .text-editor-wrap {
       background-color: var(--bg-dark) !important; color: var(--text) !important;
@@ -528,7 +539,15 @@
           <div class="inspector-table-wrap" id="traceWrap"><table class="data-table"><thead><tr><th>Line</th><th>Statement</th><th>State / Changes</th><th>Output</th></tr></thead><tbody id="traceTableBody"><tr><td colspan="4" style="text-align:center; color:#64748b;">Run or step to record trace</td></tr></tbody></table></div>
         </div>
         <div class="tab-content" id="tabFlowchart">
-          <div class="flowchart-svg-wrap"><svg id="flowchartSvg" width="360" height="400"></svg></div>
+          <div class="flowchart-svg-wrap" id="flowchartWrap">
+            <div class="flowchart-stage" id="flowchartStage">
+              <svg id="flowchartSvg" width="360" height="400"></svg>
+            </div>
+            <div class="flowchart-zoom-controls">
+              <button type="button" class="btn flowchart-zoom-btn" id="btnFlowZoomOut" title="Zoom out">-</button>
+              <button type="button" class="btn flowchart-zoom-btn" id="btnFlowZoomIn" title="Zoom in">+</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -551,11 +570,12 @@
     <span class="footer-zoom-controls">
       <button type="button" class="btn footer-size-btn" id="btnZoomOut" title="Decrease size">-</button>
       <button type="button" class="btn footer-size-btn" id="btnZoomIn" title="Increase size">+</button>
+      <span class="footer-right-sep app-only-control" aria-hidden="true"></span>
+      <button type="button" class="btn footer-mat-btn app-only-control" id="btnMaterialYou" title="Toggle Material You colors">🎨 You</button>
       <span class="footer-right-sep" aria-hidden="true"></span>
-      <!-- Visible by default in the APK -->
-      <button type="button" class="btn footer-home-btn" id="btnMaterialYou">🎨 You</button>
-      <a href="mailto:knight.eg@tuta.io?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
-      <a href="/" class="btn footer-home-btn">Home</a>
+      <a href="mailto:Support@FaresFares.eg?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
+      <a href="https://faresfares.org/" class="btn footer-home-btn">Home</a>
+      <a href="/python/install" class="btn footer-home-btn web-only-control" id="footerInstallBtn">Install</a>
     </span>
   </footer>
 
@@ -801,6 +821,7 @@ with open("notes.txt", "r") as f:
       document.body.classList.toggle('focus-mode', state.focus && !mob);
       $('btnFocus').classList.toggle('active-toggle', state.focus && !mob);
       mobileBackdrop.classList.toggle('active', mob && (state.paletteOpen || rOpen));
+      if (state.inspectorsOpen && state.activeTab === 'tabFlowchart') requestAnimationFrame(() => { if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform(); });
       saveSettings();
     }
 
@@ -1363,18 +1384,18 @@ with open("notes.txt", "r") as f:
         evalPyExpr(t, state.env); chg = t; state.pc++;
       }
 
-      if (state.pc < state.lines.length) {
+      while (state.pc < state.lines.length && state.pc !== cur + 1) {
         const nxt = state.lines[state.pc].trim();
-        if (/^elif\s+(.+):$/.test(nxt) && state.pc !== cur + 1) {
+        if (/^elif\s+(.+):$/.test(nxt)) {
           const cond = Boolean(evalPyExpr(nxt.match(/^elif\s+(.+):$/)[1], state.env));
-          state.pc = cond ? state.pc + 1 : state.program.jumpMap[state.pc].nextOnFalse;
-        } else if (/^else\s*:$/.test(nxt) && state.pc !== cur + 1) {
-          state.pc = state.pc + 1;
-        }
+          if (cond) { state.pc = state.pc + 1; break; }
+          state.pc = state.program.jumpMap[state.pc].nextOnFalse;
+        } else if (/^else\s*:$/.test(nxt)) { state.pc = state.pc + 1; break; } else break;
       }
 
       state.traceHistory.push({ line: cur + 1, stmt: t, chg, out: outStr });
       renderInspectors();
+      renderFlowchart();
       return { io: isIO };
     }
 
@@ -1403,23 +1424,186 @@ with open("notes.txt", "r") as f:
       $('traceWrap').scrollTop = $('traceWrap').scrollHeight;
     }
 
-    function renderFlowchart() {
-      const svg = $('flowchartSvg'); svg.innerHTML = '';
-      const nodes = codeTextarea.value.split('\n').map((r, i) => ({ t: r.trim(), i })).filter(x => x.t && !x.t.startsWith('#'));
-      if (!nodes.length) { svg.setAttribute('height', '100'); svg.innerHTML = '<text x="180" y="50" fill="#64748b" font-size="12" text-anchor="middle">Write Python code to view flowchart</text>'; return; }
-      let y = 20;
-      const draw = (txt, bg, border, active, err) => {
-        const d = txt.length > 26 ? txt.slice(0, 24) + '…' : txt;
-        svg.innerHTML += `<rect x="80" y="${y}" width="200" height="32" rx="6" fill="${err ? '#7f1d1d' : bg}" stroke="${err ? '#ef4444' : active ? '#fff' : border}" stroke-width="${active||err ? 2.5 : 1.5}"/><text x="180" y="${y+20}" fill="#fff" font-size="10" font-family="JetBrains Mono" text-anchor="middle">${esc(d)}</text>`;
-        y += 52;
-      };
-      draw('START', '#3b0764', '#a855f7', false, false);
-      nodes.forEach(n => {
-        const isCond = /^(if|elif|while|for)\b/.test(n.t), isIO = /^(print|input)\b/.test(n.t);
-        draw(n.t, isCond ? '#78350f' : isIO ? '#064e3b' : '#1e293b', isCond ? '#fbbf24' : isIO ? '#34d399' : '#60a5fa', n.i === state.execLineIdx, n.i === state.errorLineIdx);
+    const _flowMeasureCanvas = document.createElement('canvas');
+    const _flowMeasureCtx = _flowMeasureCanvas.getContext('2d');
+    const flowState = { zoom: 1, x: 0, y: 0, svgW: 360, svgH: 300, userInteracted: false };
+    const flowPointers = new Map();
+    let _flowLastPinch = null, _flowLastMid = null, _flowLastTap = 0;
+
+    function measureFlowText(txt) {
+      _flowMeasureCtx.font = "600 10.5px 'JetBrains Mono', monospace";
+      return _flowMeasureCtx.measureText(String(txt)).width;
+    }
+
+    function applyFlowTransform() {
+      const stage = document.getElementById('flowchartStage');
+      const wrap = document.getElementById('flowchartWrap');
+      if (!stage || !wrap) return;
+      const vw = wrap.clientWidth || 360, vh = wrap.clientHeight || 360;
+      const sw = flowState.svgW * flowState.zoom, sh = flowState.svgH * flowState.zoom;
+      flowState.x = (sw <= vw - 24) ? Math.max(12, Math.min(vw - sw - 12, flowState.x)) : Math.max(vw - sw - 24, Math.min(24, flowState.x));
+      flowState.y = (sh <= vh - 56) ? Math.max(12, Math.min(vh - sh - 52, flowState.y)) : Math.max(vh - sh - 52, Math.min(24, flowState.y));
+      stage.style.transform = `translate3d(${flowState.x}px, ${flowState.y}px, 0) scale(${flowState.zoom})`;
+    }
+
+    function fitFlowchart() {
+      const wrap = document.getElementById('flowchartWrap');
+      if (!wrap || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
+      const vw = wrap.clientWidth;
+      const fitZ = Math.max(0.28, Math.min(1.0, (vw - 24) / Math.max(1, flowState.svgW)));
+      flowState.zoom = Number(fitZ.toFixed(3));
+      flowState.x = Math.round((vw - flowState.svgW * flowState.zoom) / 2);
+      flowState.y = 14;
+      applyFlowTransform();
+    }
+
+    function zoomFlowchart(factor, focalX = null, focalY = null) {
+      const wrap = document.getElementById('flowchartWrap');
+      if (!wrap) return;
+      flowState.userInteracted = true;
+      const vw = wrap.clientWidth || 360, vh = wrap.clientHeight || 360;
+      const cx = focalX !== null ? focalX : vw / 2, cy = focalY !== null ? focalY : vh / 2;
+      const oldZ = flowState.zoom;
+      const newZ = Math.max(0.22, Math.min(3.0, Number((oldZ * factor).toFixed(3))));
+      const ratio = newZ / oldZ;
+      flowState.x = cx - (cx - flowState.x) * ratio;
+      flowState.y = cy - (cy - flowState.y) * ratio;
+      flowState.zoom = newZ;
+      applyFlowTransform();
+    }
+
+    (function initFlowchartPanZoom() {
+      const wrap = document.getElementById('flowchartWrap');
+      const btnIn = document.getElementById('btnFlowZoomIn'), btnOut = document.getElementById('btnFlowZoomOut');
+      if (!wrap || !btnIn || !btnOut) return;
+      [btnIn, btnOut].forEach(b => {
+        b.addEventListener('pointerdown', e => e.stopPropagation());
+        b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
       });
-      draw('END', '#3b0764', '#c084fc', false, false);
-      svg.setAttribute('height', String(y + 20));
+      btnIn.addEventListener('click', e => { e.stopPropagation(); zoomFlowchart(1.2); });
+      btnOut.addEventListener('click', e => { e.stopPropagation(); zoomFlowchart(1 / 1.2); });
+      wrap.addEventListener('wheel', e => {
+        e.preventDefault();
+        const r = wrap.getBoundingClientRect();
+        zoomFlowchart(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      wrap.addEventListener('pointerdown', e => {
+        if (e.target.closest('.flowchart-zoom-controls')) return;
+        const now = Date.now();
+        if (flowPointers.size === 0 && now - _flowLastTap < 280) {
+          _flowLastTap = 0; flowState.userInteracted = false; fitFlowchart(); return;
+        }
+        _flowLastTap = now;
+        wrap.setPointerCapture(e.pointerId);
+        flowPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        wrap.classList.add('panning'); _flowLastPinch = null; _flowLastMid = null;
+      });
+      wrap.addEventListener('pointermove', e => {
+        if (!flowPointers.has(e.pointerId)) return;
+        const prev = flowPointers.get(e.pointerId);
+        flowPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (flowPointers.size === 1) {
+          const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { flowState.userInteracted = true; flowState.x += dx; flowState.y += dy; applyFlowTransform(); }
+        } else if (flowPointers.size === 2) {
+          const pts = Array.from(flowPointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const r = wrap.getBoundingClientRect();
+          const mid = { x: (pts[0].x + pts[1].x) / 2 - r.left, y: (pts[0].y + pts[1].y) / 2 - r.top };
+          if (_flowLastPinch && _flowLastMid && dist > 10) {
+            flowState.x += mid.x - _flowLastMid.x; flowState.y += mid.y - _flowLastMid.y;
+            zoomFlowchart(dist / _flowLastPinch, mid.x, mid.y);
+          }
+          _flowLastPinch = dist; _flowLastMid = mid;
+        }
+      });
+      const endPtr = e => {
+        flowPointers.delete(e.pointerId);
+        try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (flowPointers.size < 2) { _flowLastPinch = null; _flowLastMid = null; }
+        if (flowPointers.size === 0) wrap.classList.remove('panning');
+      };
+      wrap.addEventListener('pointerup', endPtr);
+      wrap.addEventListener('pointercancel', endPtr);
+    })();
+
+    function computePythonFlowIndents(nodes) {
+      const stack = [0];
+      return nodes.map(n => {
+        while (stack.length > 1 && n.rawIndent < stack[stack.length - 1]) stack.pop();
+        if (n.rawIndent > stack[stack.length - 1]) stack.push(n.rawIndent);
+        return Math.min(3, stack.length - 1);
+      });
+    }
+
+    function renderFlowchart() {
+      const svg = $('flowchartSvg'), rawLines = codeTextarea.value.split('\n'), nodes = [];
+      rawLines.forEach((raw, i) => {
+        const t = raw.trim();
+        if (t && !t.startsWith('#')) nodes.push({ t, i, rawIndent: raw.replace(/\t/g, '    ').match(/^(\s*)/)[1].length });
+      });
+
+      svg.innerHTML = '';
+      if (!nodes.length) {
+        flowState.svgW = 300; flowState.svgH = 120;
+        svg.setAttribute('width', '300'); svg.setAttribute('height', '120'); svg.setAttribute('viewBox', '0 0 300 120');
+        svg.innerHTML = '<text x="150" y="64" fill="#64748b" font-size="12" text-anchor="middle">Write Python code to view flowchart</text>';
+        if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform();
+        return;
+      }
+
+      const indents = computePythonFlowIndents(nodes), H = 44;
+      let maxOtherW = Math.max(measureFlowText('START'), measureFlowText('STOP')), maxDiamondW = 0;
+
+      const typedNodes = nodes.map((n, idx) => {
+        const t = n.t, tw = measureFlowText(t);
+        let shape = 'rect', bg = '#0f2942', border = '#60a5fa';
+        if (/^(if|elif|while)\b/.test(t) && t.endsWith(':')) shape = 'diamond';
+        else if (/^print\s*\(/.test(t) || /^[a-zA-Z_]\w*\s*=\s*(?:(?:int|float|str)\(\s*)?input\s*\(/.test(t) || /^with\s+open\b/.test(t) || /\.(?:write|read|readlines)\s*\(/.test(t)) { shape = 'io'; bg = '#064e3b'; border = '#34d399'; }
+        else if (/^turtle\./.test(t)) { shape = 'io'; bg = '#0c2d48'; border = '#38bdf8'; }
+        else if (/^(for|def)\b/.test(t) || /^return\b/.test(t) || /^(break|continue)$/.test(t)) { shape = 'sub'; bg = '#31102f'; border = '#fb7185'; }
+        else if (/^else\s*:/.test(t) || /^(import|from)\s+/.test(t)) { bg = '#1e293b'; border = '#64748b'; }
+        if (shape === 'diamond') maxDiamondW = Math.max(maxDiamondW, tw); else maxOtherW = Math.max(maxOtherW, tw);
+        return { ...n, indent: indents[idx], shape, bg, border };
+      });
+
+      const W = Math.max(220, Math.ceil(maxOtherW + 58), Math.ceil((maxDiamondW + 30) / 0.64));
+      const indentStep = 14, maxOff = typedNodes.reduce((m, n) => Math.max(m, n.indent * indentStep), 0);
+      const cx = Math.ceil(24 + W / 2), svgW = Math.ceil(cx + maxOff + W / 2 + 24), stepY = H + 24;
+      let y = 20;
+      const parts = [];
+      const pushArrow = (x1, y1, x2, y2) => parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="1.5"/><polygon points="${x2},${y2} ${x2 - 4},${y2 - 6} ${x2 + 4},${y2 - 6}" fill="#94a3b8"/>`);
+      const pushPill = (px, py, txt, bg, border) => parts.push(`<rect x="${px - W/2}" y="${py}" width="${W}" height="${H}" rx="${H/2}" fill="${bg}" stroke="${border}" stroke-width="1.6"/><text x="${px}" y="${py + H/2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(txt)}</text>`);
+
+      pushPill(cx, y, 'START', '#581c87', '#a855f7');
+      let prevX = cx, prevBottom = y + H;
+      y += stepY;
+
+      typedNodes.forEach(n => {
+        const x = cx + n.indent * indentStep, isErr = n.i === state.errorLineIdx, isActive = !isErr && n.i === state.execLineIdx;
+        pushArrow(prevX, prevBottom, x, y);
+        if (n.shape === 'io') {
+          const pts = `${x - W/2 + 14},${y} ${x + W/2},${y} ${x + W/2 - 14},${y + H} ${x - W/2},${y + H}`;
+          parts.push(`<polygon points="${pts}" fill="${isErr ? '#7f1d1d' : n.bg}" stroke="${isErr ? '#ef4444' : (isActive ? '#fff' : n.border)}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
+        } else if (n.shape === 'diamond') {
+          const pts = `${x},${y} ${x + W/2},${y + H/2} ${x},${y + H} ${x - W/2},${y + H/2}`;
+          parts.push(`<polygon points="${pts}" fill="${isErr ? '#7f1d1d' : '#78350f'}" stroke="${isErr ? '#ef4444' : (isActive ? '#fff' : '#fbbf24')}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#ffffff" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
+        } else if (n.shape === 'sub') {
+          const st = isErr ? '#ef4444' : (isActive ? '#fff' : n.border);
+          parts.push(`<rect x="${x - W/2}" y="${y}" width="${W}" height="${H}" rx="6" fill="${isErr ? '#7f1d1d' : n.bg}" stroke="${st}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><line x1="${x - W/2 + 10}" y1="${y}" x2="${x - W/2 + 10}" y2="${y + H}" stroke="${st}" stroke-width="1"/><line x1="${x + W/2 - 10}" y1="${y}" x2="${x + W/2 - 10}" y2="${y + H}" stroke="${st}" stroke-width="1"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
+        } else {
+          parts.push(`<rect x="${x - W/2}" y="${y}" width="${W}" height="${H}" rx="6" fill="${isErr ? '#7f1d1d' : n.bg}" stroke="${isErr ? '#ef4444' : (isActive ? '#fff' : n.border)}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#e2e8f0" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
+        }
+        prevX = x; prevBottom = y + H; y += stepY;
+      });
+
+      pushArrow(prevX, prevBottom, cx, y);
+      pushPill(cx, y, 'STOP', '#3b0764', '#c084fc');
+      const svgH = y + H + 24;
+      flowState.svgW = svgW; flowState.svgH = svgH;
+      svg.setAttribute('width', String(svgW)); svg.setAttribute('height', String(svgH)); svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+      svg.innerHTML = parts.join('');
+      if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform();
     }
 
     function syncAll() { 
@@ -1448,7 +1632,7 @@ with open("notes.txt", "r") as f:
           if (err.message !== '__ABORT__') {
             state.errorLineIdx = Number.isInteger(err.lineIdx) ? err.lineIdx : state.pc;
             logConsole(`Error (Line ${state.errorLineIdx + 1}): ${err.message}`, 'err');
-            setStatus('ERROR', 'error'); applyHighlights();
+            setStatus('ERROR', 'error'); applyHighlights(); renderFlowchart();
           }
           state.running = state.paused = false; $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary'; break;
         }
@@ -1469,13 +1653,13 @@ with open("notes.txt", "r") as f:
     };
     $('btnSkipIO').onclick = () => { state.skipToIO = true; if (!state.running || state.paused) { state.paused = false; if (!state.running) { resetAll(false); state.running = true; } $('btnRun').textContent = '⏸ Pause'; runLoop(state.executionId); } };
     $('btnResetConsole').onclick = () => resetAll(true);
-    $('btnClearCode').onclick = () => { pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
+    $('btnClearCode').onclick = () => { flowState.userInteracted = false; pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
     $('speedSlider').oninput = e => { state.speed = Number(e.target.value); saveSettings(); };
 
     // --- TABS, CATALOG, PRESETS, FILES ---
     document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); $(b.dataset.tab).classList.add('active'); state.activeTab = b.dataset.tab; saveSettings();
+      b.classList.add('active'); $(b.dataset.tab).classList.add('active'); state.activeTab = b.dataset.tab; if (state.activeTab === 'tabFlowchart') requestAnimationFrame(() => { if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform(); }); saveSettings();
     });
 
     function renderCatalog(q = '') {
@@ -1495,6 +1679,7 @@ with open("notes.txt", "r") as f:
 
     $('presetMenuContent').innerHTML = CODE_PRESETS.map(p => `<button data-id="${p.id}"><span>${esc(p.name)}</span></button>`).join('');
     $('presetMenuContent').querySelectorAll('button').forEach(b => b.onclick = () => {
+      flowState.userInteracted = false;
       const p = CODE_PRESETS.find(x => x.id === b.dataset.id);
       $('presetDropdown').classList.remove('show');
       resetAll(true); pushUndo(p.code); codeTextarea.value = p.code; $('presetBtnLabel').textContent = p.name;
@@ -1528,7 +1713,7 @@ with open("notes.txt", "r") as f:
 
     loadSettings();
     if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; }
-    window.addEventListener('resize', () => { if (isMobile()) window.closeMobileDrawers(); });
+    window.addEventListener('resize', () => { if (isMobile()) window.closeMobileDrawers(); if (state.inspectorsOpen && state.activeTab === 'tabFlowchart') { if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform(); } });
     window.addEventListener('load', () => { if (isMobile()) window.closeMobileDrawers(); });
     try {
       const savedCode = localStorage.getItem(CODE_KEY);
@@ -1539,77 +1724,45 @@ with open("notes.txt", "r") as f:
     undo.cur = codeTextarea.value;
     applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
     if (state.mode === 'block') $('btnSwitchBlocks').click();
+  </script>
 
+  <script>
     (function() {
       const MAT_KEY = 'python_material_you_v1';
       const isNativeAndroid = Boolean(window.AndroidApp);
-      if (isNativeAndroid) document.body.classList.add('is-app-mode');
+      const isStandalonePWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isNativeAndroid || isStandalonePWA) document.body.classList.add('is-app-mode');
 
-      const DEFAULT_DARK = {
-        bgDark: '#121212', bgPanel: '#18181b', bgCard: '#202024',
-        border: '#2a2a2e', borderFocus: '#ffffff', text: '#f1f1f1',
-        textMuted: '#a1a1aa', primary: '#27272a', primaryHover: '#3f3f46', accent: '#ffffff'
-      };
-      const FALLBACK_MAT = {
-        bgDark: '#141218', bgPanel: '#1d1b20', bgCard: '#2b2930',
-        border: '#49454f', borderFocus: '#d0bcff', text: '#e6e0e9',
-        textMuted: '#cac4d0', primary: '#4f378b', primaryHover: '#6750a4', accent: '#d0bcff'
-      };
+      const DEFAULT_DARK = { bgDark: '#121212', bgPanel: '#18181b', bgCard: '#202024', border: '#2a2a2e', borderFocus: '#ffffff', text: '#f1f1f1', textMuted: '#a1a1aa', primary: '#27272a', primaryHover: '#3f3f46', accent: '#ffffff' };
+      const FALLBACK_MAT = { bgDark: '#141218', bgPanel: '#1d1b20', bgCard: '#2b2930', border: '#49454f', borderFocus: '#d0bcff', text: '#e6e0e9', textMuted: '#cac4d0', primary: '#4f378b', primaryHover: '#6750a4', accent: '#d0bcff' };
 
       function getDynamicPalette() {
         if (window.AndroidApp && typeof window.AndroidApp.getMaterialYouColors === 'function') {
-          try {
-            const parsed = JSON.parse(window.AndroidApp.getMaterialYouColors());
-            if (parsed && parsed.bgDark) return parsed;
-          } catch (_) {}
+          try { const p = JSON.parse(window.AndroidApp.getMaterialYouColors()); if (p && p.bgDark) return p; } catch (e) {}
         }
         return FALLBACK_MAT;
       }
 
       function applyThemePalette(enabled) {
-        const pal = enabled ? getDynamicPalette() : DEFAULT_DARK;
-        const r = document.documentElement.style;
-        r.setProperty('--bg-dark', pal.bgDark);
-        r.setProperty('--bg-panel', pal.bgPanel);
-        r.setProperty('--bg-card', pal.bgCard);
-        r.setProperty('--border', pal.border);
-        r.setProperty('--border-focus', pal.borderFocus);
-        r.setProperty('--text', pal.text);
-        r.setProperty('--text-muted', pal.textMuted);
-        r.setProperty('--primary', pal.primary);
-        r.setProperty('--primary-hover', pal.primaryHover);
-        r.setProperty('--accent', pal.accent);
-
+        const pal = enabled ? getDynamicPalette() : DEFAULT_DARK, r = document.documentElement.style;
+        r.setProperty('--bg-dark', pal.bgDark); r.setProperty('--bg-panel', pal.bgPanel); r.setProperty('--bg-card', pal.bgCard);
+        r.setProperty('--border', pal.border); r.setProperty('--border-focus', pal.borderFocus); r.setProperty('--text', pal.text);
+        r.setProperty('--text-muted', pal.textMuted); r.setProperty('--primary', pal.primary); r.setProperty('--primary-hover', pal.primaryHover); r.setProperty('--accent', pal.accent);
         document.body.classList.toggle('material-you', enabled);
-        const btn = document.getElementById('btnMaterialYou');
-        if (btn) btn.classList.toggle('active', enabled);
-
-        const meta = document.getElementById('metaThemeColor');
-        if (meta) meta.setAttribute('content', pal.bgPanel);
-
-        if (window.AndroidApp && typeof window.AndroidApp.setBarColors === 'function') {
-          window.AndroidApp.setBarColors(pal.bgPanel, pal.bgPanel);
-        }
-        if (window.AndroidApp && typeof window.AndroidApp.setAppIcon === 'function') {
-          window.AndroidApp.setAppIcon(enabled);
-        }
+        const btn = document.getElementById('btnMaterialYou'); if (btn) btn.classList.toggle('active', enabled);
+        const meta = document.getElementById('metaThemeColor'); if (meta) meta.setAttribute('content', pal.bgPanel);
+        if (window.AndroidApp && typeof window.AndroidApp.setBarColors === 'function') window.AndroidApp.setBarColors(pal.bgPanel, pal.bgPanel);
+        if (window.AndroidApp && typeof window.AndroidApp.setAppIcon === 'function') window.AndroidApp.setAppIcon(enabled);
       }
 
       const matBtn = document.getElementById('btnMaterialYou');
       let matEnabled = false;
-      try { matEnabled = localStorage.getItem(MAT_KEY) === '1'; } catch (_) {}
+      try { matEnabled = localStorage.getItem(MAT_KEY) === '1'; } catch (e) {}
+      if (isNativeAndroid || isStandalonePWA) applyThemePalette(matEnabled);
+      else if (window.AndroidApp && typeof window.AndroidApp.setBarColors === 'function') window.AndroidApp.setBarColors(DEFAULT_DARK.bgPanel, DEFAULT_DARK.bgPanel);
 
-      if (isNativeAndroid) applyThemePalette(matEnabled);
-
-      if (matBtn) {
-        matBtn.addEventListener('click', () => {
-          matEnabled = !matEnabled;
-          try { localStorage.setItem(MAT_KEY, matEnabled ? '1' : '0'); } catch (_) {}
-          applyThemePalette(matEnabled);
-        });
-      }
+      if (matBtn) matBtn.addEventListener('click', () => { matEnabled = !matEnabled; try { localStorage.setItem(MAT_KEY, matEnabled ? '1' : '0'); } catch (e) {} applyThemePalette(matEnabled); });
     })();
-
   </script>
 </body>
 </html>
