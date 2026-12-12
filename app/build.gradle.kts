@@ -13,8 +13,8 @@ android {
         applicationId = "com.knight.pythonrunner"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "1.0.14"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     dependenciesInfo {
