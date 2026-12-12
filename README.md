@@ -2,8 +2,8 @@
 
 Native offline Android app wrapper for the Python 3 Runner.
 
-🌐 **Web Version:** https://503305404.xyz/python  
-🍰 **Install Page (Android & iOS):** https://503305404.xyz/python/install
+🌐 **Web Version:** https://FaresFares.org/python  
+🍰 **Install Page (Android & iOS):** https://FaresFares.org/python/install
 
 ---
 
