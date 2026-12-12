@@ -63,7 +63,12 @@
     .btn-warning { background: rgba(245,158,11,0.14); border-color: var(--warning); color: #fbbf24; }
     .btn-danger { background: rgba(239,68,68,0.14); border-color: var(--danger); color: #f87171; }
     .btn-icon { padding: 4px 7px; }
-    .btn.active-toggle, .switch-mode-btn.active { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.06); }
+    .btn.active-toggle, .switch-mode-btn.active {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.35);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(255,255,255,0.06);
+    }
     @media (hover: hover) and (pointer: fine) {
       .btn:hover:not(:disabled) { background: #fff; border-color: #fff; color: #121212; }
       .btn-warning:hover:not(:disabled) { background: var(--warning); color: #121212; border-color: var(--warning); }
@@ -100,7 +105,6 @@
       height: calc(29px * var(--display-scale)); border-radius: 6px; background: #18181b; border: 1px solid var(--border);
     }
     .speed-slider input { width: calc(40px * var(--display-scale)); accent-color: #fff; cursor: pointer; }
-
     /* WORKSPACE & RESIZERS */
     .app-workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
     .panel-resizer-v {
@@ -151,9 +155,7 @@
     .group-sub .palette-group-title { color: var(--color-sub); } .group-sub .palette-item::before { background: var(--color-sub); }
     .group-gfx .palette-group-title { color: var(--color-gfx); } .group-gfx .palette-item::before { background: var(--color-gfx); }
 
-    
-    :root { --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); }
-
+    /* EXACT OUTPUT SCREEN LAYOUT */
     .center-workspace {
       flex: 1; min-width: 0; min-height: 0; background: var(--bg-dark);
       display: grid;
@@ -183,7 +185,7 @@
     }
 
     body.screen-open:not(.focus-mode) .center-workspace {
-      grid-template-columns: 1fr 6px var(--screen-w);
+      grid-template-columns: minmax(180px, 1fr) 6px minmax(160px, var(--screen-w));
     }
     body.screen-open:not(.focus-mode) #outputScreenResizer {
       width: 6px; opacity: 1; pointer-events: auto;
@@ -295,9 +297,52 @@
     .right-dock { width: 400px; min-width: 0; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; transition: width 0.26s var(--ease-smooth), opacity 0.22s ease; }
     .inspector-section, .catalog-section { display: flex; flex-direction: column; min-height: 0; overflow: hidden; flex: 1; }
     .inspector-section.collapsed, .catalog-section.collapsed { display: none !important; }
-    .tab-bar { display: flex; background: #141416; border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; flex-shrink: 0; }
-    .tab-btn { padding: 8px 11px; background: transparent; border: none; color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
+    .tab-bar {
+      display: flex;
+      background: #141416;
+      border-bottom: 1px solid var(--border);
+      height: calc(36px * var(--display-scale));
+      align-items: stretch;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .tab-btn-scroll-wrap {
+      display: flex;
+      align-items: stretch;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn-scroll-wrap::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 9px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: calc(10.5px * var(--display-scale));
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
     .tab-btn.active { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,0.08); }
+    .tab-bar-action {
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      border-left: 1px solid var(--border);
+      background: #141416;
+      flex-shrink: 0;
+      z-index: 5;
+    }
     .tab-content { flex: 1; display: none; flex-direction: column; overflow: hidden; min-height: 0; }
     .tab-content.active { display: flex; }
     .inspector-table-wrap { flex: 1; overflow: auto; padding: 8px; }
@@ -387,7 +432,6 @@
     body.material-you .tab-btn.active { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
     body.material-you .status-badge { border-color: var(--accent) !important; color: var(--accent) !important; }
     body.material-you .speed-slider input { accent-color: var(--accent) !important; }
-
   </style>
 </head>
 <body>
@@ -453,7 +497,7 @@
       <div class="palette-group group-io"><div class="palette-group-title">Input / Output</div><div class="palette-item" data-code='print("Hello")'><span class="palette-item-text">print(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='name = input("Enter: ")'><span class="palette-item-text">input(...)</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-sel"><div class="palette-group-title">Conditionals</div><div class="palette-item" data-code="if x > 0:"><span class="palette-item-text">if ...:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="elif x == 0:"><span class="palette-item-text">elif ...:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="else:"><span class="palette-item-text">else:</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-iter"><div class="palette-group-title">Loops</div><div class="palette-item" data-code="for i in range(1, 6):"><span class="palette-item-text">for i in range(...):</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="while count > 0:"><span class="palette-item-text">while ...:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="break"><span class="palette-item-text">break</span><button type="button" class="palette-add-btn">+</button></div></div>
-      <div class="palette-group group-arr"><div class="palette-group-title">Lists & Dicts</div><div class="palette-item" data-code="items = [1, 2, 3]"><span class="palette-item-text">items = [...]</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="items.append(4)"><span class="palette-item-text">.append(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='data = {"key": "val"}'><span class="palette-item-text">data = {...}</span><button type="button" class="palette-add-btn">+</button></div></div>
+      <div class="palette-group group-arr"><div class="palette-group-title">Lists &amp; Dicts</div><div class="palette-item" data-code="items = [1, 2, 3]"><span class="palette-item-text">items = [...]</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="items.append(4)"><span class="palette-item-text">.append(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='data = {"key": "val"}'><span class="palette-item-text">data = {...}</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-file"><div class="palette-group-title">File Handling</div><div class="palette-item" data-code='with open("data.txt", "w") as f:'><span class="palette-item-text">with open(...) as f:</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='    f.write("hello\n")'><span class="palette-item-text">f.write(...)</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-sub"><div class="palette-group-title">Functions</div><div class="palette-item" data-code="def greet(name):"><span class="palette-item-text">def ...(...):</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="    return value"><span class="palette-item-text">return ...</span><button type="button" class="palette-add-btn">+</button></div></div>
       <div class="palette-group group-gfx"><div class="palette-group-title">Output Screen (Turtle)</div><div class="palette-item" data-code="import turtle"><span class="palette-item-text">import turtle</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code='turtle.color("#38bdf8")'><span class="palette-item-text">turtle.color(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="turtle.forward(80)"><span class="palette-item-text">turtle.forward(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="turtle.right(90)"><span class="palette-item-text">turtle.right(...)</span><button type="button" class="palette-add-btn">+</button></div><div class="palette-item" data-code="turtle.circle(40)"><span class="palette-item-text">turtle.circle(...)</span><button type="button" class="palette-add-btn">+</button></div></div>
@@ -523,11 +567,15 @@
     <aside class="right-dock" id="rightDock">
       <section class="inspector-section" id="inspectorSection">
         <div class="tab-bar">
-          <button class="tab-btn active" data-tab="tabMemory">Memory</button>
-          <button class="tab-btn" data-tab="tabArrays">Collections</button>
-          <button class="tab-btn" data-tab="tabTrace">Trace</button>
-          <button class="tab-btn" data-tab="tabFlowchart">Flowchart</button>
-          <button class="btn btn-icon" id="btnCollapseInspectors" style="margin-left:auto; margin-right:5px; min-width:34px; min-height:30px; font-size:12px;">▶</button>
+          <div class="tab-btn-scroll-wrap">
+            <button class="tab-btn active" data-tab="tabMemory">Memory</button>
+            <button class="tab-btn" data-tab="tabArrays">Collections</button>
+            <button class="tab-btn" data-tab="tabTrace">Trace</button>
+            <button class="tab-btn" data-tab="tabFlowchart">Flowchart</button>
+          </div>
+          <div class="tab-bar-action">
+            <button class="btn btn-icon" id="btnCollapseInspectors" style="padding:2px 6px; font-size:10px;">▶</button>
+          </div>
         </div>
         <div class="tab-content active" id="tabMemory">
           <div class="inspector-table-wrap"><table class="data-table"><thead><tr><th>Identifier</th><th>Type</th><th>Value</th></tr></thead><tbody id="memoryTableBody"><tr><td colspan="3" style="text-align:center; color:#64748b;">No variables defined</td></tr></tbody></table></div>
@@ -574,11 +622,10 @@
       <button type="button" class="btn footer-mat-btn app-only-control" id="btnMaterialYou" title="Toggle Material You colors">🎨 You</button>
       <span class="footer-right-sep" aria-hidden="true"></span>
       <a href="mailto:Support@FaresFares.eg?subject=Support%20-%20Python%20IDE" class="btn footer-home-btn">Support</a>
-      <a href="https://faresfares.org/" class="btn footer-home-btn">Home</a>
+      <a href="https://503305404.xyz/" class="btn footer-home-btn">Home</a>
       <a href="/python/install" class="btn footer-home-btn web-only-control" id="footerInstallBtn">Install</a>
     </span>
   </footer>
-
   <script>
     const CODE_PRESETS = [
       { id: 'demo', name: 'Turtle & Python Demo', code: `# Python 3 + Output Screen Demo
@@ -756,36 +803,41 @@ with open("notes.txt", "r") as f:
       }
       return false;
     };
-
-
     const isMobile = () => window.innerWidth <= 860;
     const getLineH = () => Math.round(20 * state.sizes.displayScale);
     const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-    // --- UNDO STACK ---
     const undo = { stack: [], cur: '', restoring: false };
     function pushUndo(val) {
       if (undo.restoring || val === undo.cur) return;
-      undo.stack.push(undo.cur); if (undo.stack.length > 80) undo.stack.shift();
-      undo.cur = val; $('btnUndo').disabled = !undo.stack.length;
+      undo.stack.push(undo.cur);
+      if (undo.stack.length > 80) undo.stack.shift();
+      undo.cur = val;
+      $('btnUndo').disabled = !undo.stack.length;
     }
     $('btnUndo').onclick = () => {
       if (!undo.stack.length) return;
-      undo.restoring = true; undo.cur = undo.stack.pop();
-      codeTextarea.value = undo.cur; clearErrors(); syncAll();
+      undo.restoring = true;
+      undo.cur = undo.stack.pop();
+      codeTextarea.value = undo.cur;
+      clearErrors();
+      syncAll();
       if (state.mode === 'block') renderTextToBlocks(undo.cur);
-      $('btnUndo').disabled = !undo.stack.length; undo.restoring = false;
+      $('btnUndo').disabled = !undo.stack.length;
+      undo.restoring = false;
     };
 
-    // --- SCALE & LAYOUT ---
     function applyScale() {
       const sc = Math.max(0.8, Math.min(1.5, Number(state.sizes.displayScale.toFixed(2))));
       state.sizes.displayScale = sc;
       const lh = getLineH();
       document.documentElement.style.setProperty('--display-scale', sc);
-      document.documentElement.style.setProperty('--code-line', lh + 'px');
-      codeTextarea.style.lineHeight = lh + 'px'; lineNumbers.style.lineHeight = lh + 'px'; manualLineOverlay.style.height = lh + 'px';
-      $('btnZoomOut').disabled = sc <= 0.8; $('btnZoomIn').disabled = sc >= 1.5;
+      document.documentElement.style.setProperty('--code-line', `${lh}px`);
+      codeTextarea.style.lineHeight = `${lh}px`;
+      lineNumbers.style.lineHeight = `${lh}px`;
+      manualLineOverlay.style.height = `${lh}px`;
+      $('btnZoomOut').disabled = sc <= 0.8;
+      $('btnZoomIn').disabled = sc >= 1.5;
       syncOverlay();
     }
     $('btnZoomOut').onclick = () => { state.sizes.displayScale -= 0.1; applyScale(); saveSettings(); };
@@ -813,83 +865,165 @@ with open("notes.txt", "r") as f:
 
       const both = state.inspectorsOpen && state.catalogOpen;
       rightSplitResizer.classList.toggle('hidden', !both);
-      if (both) { inspectorSection.style.flex = `0 0 ${state.sizes.inspectorSplitRatio * 100}%`; catalogSection.style.flex = '1 1 auto'; }
-      else { inspectorSection.style.flex = '1 1 auto'; catalogSection.style.flex = '1 1 auto'; }
+      if (both) {
+        inspectorSection.style.flex = `0 0 ${state.sizes.inspectorSplitRatio * 100}%`;
+        catalogSection.style.flex = '1 1 auto';
+      } else {
+        inspectorSection.style.flex = '1 1 auto';
+        catalogSection.style.flex = '1 1 auto';
+      }
 
       document.body.classList.toggle('screen-open', state.screenOpen);
       $('btnToggleScreen').classList.toggle('active-toggle', state.screenOpen);
       document.body.classList.toggle('focus-mode', state.focus && !mob);
       $('btnFocus').classList.toggle('active-toggle', state.focus && !mob);
       mobileBackdrop.classList.toggle('active', mob && (state.paletteOpen || rOpen));
-      if (state.inspectorsOpen && state.activeTab === 'tabFlowchart') requestAnimationFrame(() => { if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform(); });
+      if (state.inspectorsOpen && state.activeTab === 'tabFlowchart') {
+        requestAnimationFrame(() => {
+          if (!flowState.userInteracted) fitFlowchart();
+          else applyFlowTransform();
+        });
+      }
       saveSettings();
     }
 
-    $('btnToggleLeftPanel').onclick = () => { if (isMobile()) { state.inspectorsOpen = state.catalogOpen = false; } if (!state.paletteOpen && state.focus) state.focus = false; state.paletteOpen = !state.paletteOpen; syncPanels(); };
+    $('btnToggleLeftPanel').onclick = () => {
+      if (isMobile()) state.inspectorsOpen = state.catalogOpen = false;
+      if (!state.paletteOpen && state.focus) state.focus = false;
+      state.paletteOpen = !state.paletteOpen;
+      syncPanels();
+    };
     $('btnCollapsePalette').onclick = () => { state.paletteOpen = false; syncPanels(); };
     $('btnMobileAddBlock').onclick = () => { state.paletteOpen = true; syncPanels(); };
-    $('btnToggleRightPanel').onclick = () => { if (isMobile()) state.paletteOpen = false; if (!state.inspectorsOpen && state.focus) state.focus = false; state.inspectorsOpen = !state.inspectorsOpen; syncPanels(); };
+    $('btnToggleRightPanel').onclick = () => {
+      if (isMobile()) state.paletteOpen = false;
+      if (!state.inspectorsOpen && state.focus) state.focus = false;
+      state.inspectorsOpen = !state.inspectorsOpen;
+      syncPanels();
+    };
     $('btnCollapseInspectors').onclick = () => { state.inspectorsOpen = false; syncPanels(); };
-    $('btnToggleCatalog').onclick = () => { if (isMobile()) state.paletteOpen = false; if (!state.catalogOpen && state.focus) state.focus = false; state.catalogOpen = !state.catalogOpen; syncPanels(); };
+    $('btnToggleCatalog').onclick = () => {
+      if (isMobile()) state.paletteOpen = false;
+      if (!state.catalogOpen && state.focus) state.focus = false;
+      state.catalogOpen = !state.catalogOpen;
+      syncPanels();
+    };
     $('btnCollapseCatalog').onclick = () => { state.catalogOpen = false; syncPanels(); };
-    $('btnToggleScreen').onclick = () => { state.screenOpen = !state.screenOpen; syncPanels(); };
+    $('btnToggleScreen').onclick = () => {
+      state.screenOpen = !state.screenOpen;
+      if (state.screenOpen && !isMobile() && window.innerWidth < 1160 && state.paletteOpen && (state.inspectorsOpen || state.catalogOpen)) {
+        state.paletteOpen = false;
+      }
+      syncPanels();
+    };
     $('btnCloseScreen').onclick = () => { state.screenOpen = false; syncPanels(); };
-    $('btnFocus').onclick = () => { if (!isMobile()) { state.focus = !state.focus; if (state.focus) state.screenOpen = true; syncPanels(); } };
+    $('btnFocus').onclick = () => {
+      if (!isMobile()) {
+        state.focus = !state.focus;
+        if (state.focus) state.screenOpen = true;
+        syncPanels();
+      }
+    };
     mobileBackdrop.onclick = () => { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; syncPanels(); };
 
-    // --- POINTER-CAPTURED RESIZERS (SMOOTH & ZERO-LAG) ---
     function makeResizer(el, onDrag) {
       el.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
-        document.body.classList.add('no-transition'); document.body.style.userSelect = 'none';
+        e.preventDefault();
+        el.classList.add('dragging');
+        el.setPointerCapture(e.pointerId);
+        document.body.classList.add('no-transition');
+        document.body.style.userSelect = 'none';
         const move = ev => onDrag(ev);
         const up = ev => {
-          el.classList.remove('dragging'); try { el.releasePointerCapture(ev.pointerId); } catch(_){}
-          document.body.classList.remove('no-transition'); document.body.style.userSelect = '';
-          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); saveSettings();
+          el.classList.remove('dragging');
+          try { el.releasePointerCapture(ev.pointerId); } catch (_) {}
+          document.body.classList.remove('no-transition');
+          document.body.style.userSelect = '';
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+          el.removeEventListener('pointercancel', up);
+          saveSettings();
         };
-        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
       });
     }
+
     makeResizer(paletteResizer, e => {
       const w = e.clientX;
       if (w < 110) { state.paletteOpen = false; syncPanels(); return; }
-      state.sizes.paletteWidth = Math.min(440, w); blockPalette.style.width = state.sizes.paletteWidth + 'px';
+      state.sizes.paletteWidth = Math.min(440, w);
+      blockPalette.style.width = state.sizes.paletteWidth + 'px';
     });
     makeResizer(rightDockResizer, e => {
       const w = window.innerWidth - e.clientX;
       if (w < 130) { state.inspectorsOpen = state.catalogOpen = false; syncPanels(); return; }
-      state.sizes.rightDockWidth = Math.min(680, w); rightDock.style.width = state.sizes.rightDockWidth + 'px';
+      state.sizes.rightDockWidth = Math.min(680, w);
+      rightDock.style.width = state.sizes.rightDockWidth + 'px';
     });
     makeResizer(rightSplitResizer, e => {
       const r = rightDock.getBoundingClientRect();
       const ratio = Math.max(0.15, Math.min(0.85, (e.clientY - r.top) / r.height));
-      state.sizes.inspectorSplitRatio = ratio; inspectorSection.style.flex = `0 0 ${ratio * 100}%`;
+      state.sizes.inspectorSplitRatio = ratio;
+      inspectorSection.style.flex = `0 0 ${ratio * 100}%`;
     });
     makeResizer(outputScreenResizer, e => {
       const ws = centerWorkspace.getBoundingClientRect();
       const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-      state.sizes.screenPct = pct; state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--screen-w', pct + '%'); document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+      state.sizes.screenPct = pct;
+      state.sizes.focusColPct = pct;
+      document.documentElement.style.setProperty('--screen-w', `${pct}%`);
+      document.documentElement.style.setProperty('--focus-col-w', `${pct}%`);
     });
     makeResizer(consoleResizer, e => {
       const ws = centerWorkspace.getBoundingClientRect();
       if (state.focus && !state.screenOpen && !isMobile()) {
         const pct = Math.max(20, Math.min(72, Math.round(((ws.right - e.clientX) / ws.width) * 100)));
-        state.sizes.focusColPct = pct; document.documentElement.style.setProperty('--focus-col-w', pct + '%');
+        state.sizes.focusColPct = pct;
+        document.documentElement.style.setProperty('--focus-col-w', `${pct}%`);
       } else if (state.focus && state.screenOpen && !isMobile()) {
         const pct = Math.max(22, Math.min(76, Math.round(((ws.bottom - e.clientY) / ws.height) * 100)));
-        state.sizes.focusConsolePct = pct; document.documentElement.style.setProperty('--focus-console-h', pct + '%');
+        state.sizes.focusConsolePct = pct;
+        document.documentElement.style.setProperty('--focus-console-h', `${pct}%`);
       } else {
         const h = Math.max(75, Math.min(ws.height * 0.78, Math.round(ws.bottom - e.clientY)));
-        state.sizes.consoleHeight = h; document.documentElement.style.setProperty('--console-h', h + 'px');
+        state.sizes.consoleHeight = h;
+        document.documentElement.style.setProperty('--console-h', `${h}px`);
       }
     });
 
-    $('btnConsoleExpand').onclick = () => { if (state.focus && state.screenOpen && !isMobile()) { state.sizes.focusConsolePct = 70; document.documentElement.style.setProperty('--focus-console-h', '70%'); } else { state.sizes.consoleHeight = Math.round(centerWorkspace.clientHeight * 0.55); document.documentElement.style.setProperty('--console-h', state.sizes.consoleHeight + 'px'); } saveSettings(); };
-    $('btnConsoleShrink').onclick = () => { if (state.focus && state.screenOpen && !isMobile()) { state.sizes.focusConsolePct = 26; document.documentElement.style.setProperty('--focus-console-h', '26%'); } else { state.sizes.consoleHeight = 95; document.documentElement.style.setProperty('--console-h', '95px'); } saveSettings(); };
-    $('btnConsoleResetSize').onclick = () => { if (state.focus && state.screenOpen && !isMobile()) { state.sizes.focusConsolePct = 52; document.documentElement.style.setProperty('--focus-console-h', '52%'); } else { state.sizes.consoleHeight = 215; document.documentElement.style.setProperty('--console-h', '215px'); } saveSettings(); };
+    $('btnConsoleExpand').onclick = () => {
+      if (state.focus && state.screenOpen && !isMobile()) {
+        state.sizes.focusConsolePct = 70;
+        document.documentElement.style.setProperty('--focus-console-h', '70%');
+      } else {
+        state.sizes.consoleHeight = Math.round(centerWorkspace.clientHeight * 0.55);
+        document.documentElement.style.setProperty('--console-h', `${state.sizes.consoleHeight}px`);
+      }
+      saveSettings();
+    };
+    $('btnConsoleShrink').onclick = () => {
+      if (state.focus && state.screenOpen && !isMobile()) {
+        state.sizes.focusConsolePct = 26;
+        document.documentElement.style.setProperty('--focus-console-h', '26%');
+      } else {
+        state.sizes.consoleHeight = 95;
+        document.documentElement.style.setProperty('--console-h', '95px');
+      }
+      saveSettings();
+    };
+    $('btnConsoleResetSize').onclick = () => {
+      if (state.focus && state.screenOpen && !isMobile()) {
+        state.sizes.focusConsolePct = 52;
+        document.documentElement.style.setProperty('--focus-console-h', '52%');
+      } else {
+        state.sizes.consoleHeight = 215;
+        document.documentElement.style.setProperty('--console-h', '215px');
+      }
+      saveSettings();
+    };
 
-    // --- PYTHON BLOCKS & DRAG-AND-DROP ---
     function classifyPy(raw) {
       const t = raw.trim();
       if (t.startsWith('#')) return { cls: 'comment-block', badge: '#', kind: 'COMMENT' };
@@ -916,7 +1050,9 @@ with open("notes.txt", "r") as f:
       const info = classifyPy(trimmed);
       const b = document.createElement('div');
       b.className = `stack-block ${info.cls}` + (indCount > 0 ? ` indent-${indCount}` : '');
-      b.dataset.lineIdx = lineIdx; b.dataset.indent = indCount; b.dataset.kind = info.kind;
+      b.dataset.lineIdx = lineIdx;
+      b.dataset.indent = indCount;
+      b.dataset.kind = info.kind;
 
       b.innerHTML = `
         <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
@@ -959,7 +1095,9 @@ with open("notes.txt", "r") as f:
       const blocks = Array.from(logicStack.querySelectorAll(':scope > .stack-block'));
       const lines = blocks.map(b => '    '.repeat(Number(b.dataset.indent || 0)) + b.querySelector('input').value.trim());
       const out = lines.join('\n');
-      pushUndo(out); codeTextarea.value = out; syncAll();
+      pushUndo(out);
+      codeTextarea.value = out;
+      syncAll();
       if (reRender) renderTextToBlocks(out);
     }
 
@@ -973,47 +1111,81 @@ with open("notes.txt", "r") as f:
         const move = ev => {
           if (!started) {
             if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
-            started = true; pDrag.active = true; pDrag.src = srcBlock;
+            started = true;
+            pDrag.active = true;
+            pDrag.src = srcBlock;
             if (mode === 'palette' && isMobile()) { state.paletteOpen = false; syncPanels(); }
-            pDrag.ph = document.createElement('div'); pDrag.ph.className = 'drop-slot-placeholder'; pDrag.ph.textContent = 'Drop block here';
-            if (mode === 'reorder' && srcBlock) { logicStack.insertBefore(pDrag.ph, srcBlock); srcBlock.classList.add('dragging-source'); }
-            pDrag.clone = document.createElement('div'); pDrag.clone.className = 'drag-floating-clone';
+            pDrag.ph = document.createElement('div');
+            pDrag.ph.className = 'drop-slot-placeholder';
+            pDrag.ph.textContent = 'Drop block here';
+            if (mode === 'reorder' && srcBlock) {
+              logicStack.insertBefore(pDrag.ph, srcBlock);
+              srcBlock.classList.add('dragging-source');
+            }
+            pDrag.clone = document.createElement('div');
+            pDrag.clone.className = 'drag-floating-clone';
             pDrag.clone.textContent = mode === 'palette' ? code : (srcBlock.querySelector('input')?.value || 'Block');
             document.body.appendChild(pDrag.clone);
           }
           ev.preventDefault();
-          pDrag.clone.style.left = ev.clientX + 'px'; pDrag.clone.style.top = ev.clientY + 'px';
+          pDrag.clone.style.left = `${ev.clientX}px`;
+          pDrag.clone.style.top = `${ev.clientY}px`;
           const blocks = Array.from(logicStack.querySelectorAll(':scope > .stack-block')).filter(x => x !== srcBlock);
           let placed = false;
           for (const b of blocks) {
             const r = b.getBoundingClientRect();
-            if (ev.clientY < r.top + r.height / 2) { logicStack.insertBefore(pDrag.ph, b); placed = true; break; }
+            if (ev.clientY < r.top + r.height / 2) {
+              logicStack.insertBefore(pDrag.ph, b);
+              placed = true;
+              break;
+            }
           }
           if (!placed) logicStack.appendChild(pDrag.ph);
         };
         const end = () => {
-          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', end);
+          window.removeEventListener('pointercancel', end);
           if (!started) return;
           if (pDrag.ph && pDrag.ph.parentNode) {
             if (mode === 'palette') {
               if (state.mode === 'manual') insertCode(code);
-              else { const nb = createPyBlock(code, 0); logicStack.insertBefore(nb, pDrag.ph); }
+              else {
+                const nb = createPyBlock(code, 0);
+                logicStack.insertBefore(nb, pDrag.ph);
+              }
             } else if (srcBlock) {
-              srcBlock.classList.remove('dragging-source'); logicStack.insertBefore(srcBlock, pDrag.ph);
+              srcBlock.classList.remove('dragging-source');
+              logicStack.insertBefore(srcBlock, pDrag.ph);
             }
-          } else if (srcBlock) srcBlock.classList.remove('dragging-source');
-          pDrag.ph?.remove(); pDrag.clone?.remove(); pDrag.active = false;
+          } else if (srcBlock) {
+            srcBlock.classList.remove('dragging-source');
+          }
+          pDrag.ph?.remove();
+          pDrag.clone?.remove();
+          pDrag.active = false;
           if (state.mode === 'block') syncBlocksToText(true);
         };
-        window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+        window.addEventListener('pointermove', move, { passive: false });
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
       });
     }
 
     document.querySelectorAll('.palette-item').forEach(item => {
       const code = item.dataset.code;
-      item.querySelector('.palette-add-btn').onclick = (e) => { e.stopPropagation(); insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } };
+      item.querySelector('.palette-add-btn').onclick = (e) => {
+        e.stopPropagation();
+        insertCode(code);
+        if (isMobile()) { state.paletteOpen = false; syncPanels(); }
+      };
       attachPointerDrag(item, 'palette', code, null);
-      item.onclick = (e) => { if (!e.target.closest('.palette-add-btn') && !pDrag.active) { insertCode(code); if (isMobile()) { state.paletteOpen = false; syncPanels(); } } };
+      item.onclick = (e) => {
+        if (!e.target.closest('.palette-add-btn') && !pDrag.active) {
+          insertCode(code);
+          if (isMobile()) { state.paletteOpen = false; syncPanels(); }
+        }
+      };
     });
 
     function insertCode(code) {
@@ -1023,7 +1195,8 @@ with open("notes.txt", "r") as f:
         const v = codeTextarea.value;
         const needNL = s > 0 && v[s - 1] !== '\n' ? '\n' : '';
         codeTextarea.value = v.slice(0, s) + needNL + code + '\n' + v.slice(s);
-        pushUndo(codeTextarea.value); syncAll();
+        pushUndo(codeTextarea.value);
+        syncAll();
       } else {
         logicStack.querySelector('.logic-stack-empty')?.remove();
         logicStack.appendChild(createPyBlock(code, logicStack.children.length));
@@ -1031,23 +1204,42 @@ with open("notes.txt", "r") as f:
       }
     }
 
-    $('btnSwitchBlocks').onclick = () => { state.mode = 'block'; saveSettings(); $('btnSwitchBlocks').classList.add('active'); $('btnSwitchText').classList.remove('active'); $('textEditorWrap').style.display = 'none'; $('blockEditorWrap').style.display = 'block'; renderTextToBlocks(codeTextarea.value); };
-    $('btnSwitchText').onclick = () => { if (state.mode === 'block') syncBlocksToText(false); state.mode = 'manual'; saveSettings(); $('btnSwitchText').classList.add('active'); $('btnSwitchBlocks').classList.remove('active'); $('textEditorWrap').style.display = 'flex'; $('blockEditorWrap').style.display = 'none'; applyHighlights(); };
+    $('btnSwitchBlocks').onclick = () => {
+      state.mode = 'block';
+      saveSettings();
+      $('btnSwitchBlocks').classList.add('active');
+      $('btnSwitchText').classList.remove('active');
+      $('textEditorWrap').style.display = 'none';
+      $('blockEditorWrap').style.display = 'block';
+      renderTextToBlocks(codeTextarea.value);
+    };
+    $('btnSwitchText').onclick = () => {
+      if (state.mode === 'block') syncBlocksToText(false);
+      state.mode = 'manual';
+      saveSettings();
+      $('btnSwitchText').classList.add('active');
+      $('btnSwitchBlocks').classList.remove('active');
+      $('textEditorWrap').style.display = 'flex';
+      $('blockEditorWrap').style.display = 'none';
+      applyHighlights();
+    };
     $('btnFormatCode').onclick = () => {
       if (state.mode === 'block') syncBlocksToText(false);
       let ind = 0;
       const out = codeTextarea.value.split('\n').map(r => {
-        const t = r.trim(); if (!t) return '';
+        const t = r.trim();
+        if (!t) return '';
         if (/^(elif\b|else\b)/.test(t)) ind = Math.max(0, ind - 1);
         const line = '    '.repeat(ind) + t;
         if (t.endsWith(':') && !t.startsWith('#')) ind++;
         return line;
       }).join('\n');
-      pushUndo(out); codeTextarea.value = out; syncAll();
+      pushUndo(out);
+      codeTextarea.value = out;
+      syncAll();
       if (state.mode === 'block') renderTextToBlocks(out);
     };
 
-    // --- CANVAS TURTLE OUTPUT SCREEN ---
     const outCanvas = $('outputCanvas'), outCtx = outCanvas.getContext('2d');
     const ovCanvas = $('turtleOverlay'), ovCtx = ovCanvas.getContext('2d');
     let showGrid = false;
@@ -1055,16 +1247,33 @@ with open("notes.txt", "r") as f:
 
     function drawTurtleCursor() {
       ovCtx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
-      ovCtx.save(); ovCtx.translate(turtle.x, turtle.y); ovCtx.rotate(turtle.angle * Math.PI / 180);
-      ovCtx.beginPath(); ovCtx.moveTo(8, 0); ovCtx.lineTo(-6, -5); ovCtx.lineTo(-3, 0); ovCtx.lineTo(-6, 5); ovCtx.closePath();
-      ovCtx.fillStyle = turtle.color; ovCtx.fill(); ovCtx.restore();
+      ovCtx.save();
+      ovCtx.translate(turtle.x, turtle.y);
+      ovCtx.rotate(turtle.angle * Math.PI / 180);
+      ovCtx.beginPath();
+      ovCtx.moveTo(8, 0);
+      ovCtx.lineTo(-6, -5);
+      ovCtx.lineTo(-3, 0);
+      ovCtx.lineTo(-6, 5);
+      ovCtx.closePath();
+      ovCtx.fillStyle = turtle.color;
+      ovCtx.fill();
+      ovCtx.restore();
     }
     function resetScreen() {
-      turtle.x = outCanvas.width / 2; turtle.y = outCanvas.height / 2; turtle.angle = 0;
-      turtle.penDown = true; turtle.color = '#ffffff'; turtle.size = 2; turtle.filling = false; turtle.poly = [];
-      outCtx.fillStyle = turtle.bg; outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      turtle.x = outCanvas.width / 2;
+      turtle.y = outCanvas.height / 2;
+      turtle.angle = 0;
+      turtle.penDown = true;
+      turtle.color = '#ffffff';
+      turtle.size = 2;
+      turtle.filling = false;
+      turtle.poly = [];
+      outCtx.fillStyle = turtle.bg;
+      outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
       if (showGrid) {
-        outCtx.strokeStyle = '#222226'; outCtx.lineWidth = 1;
+        outCtx.strokeStyle = '#222226';
+        outCtx.lineWidth = 1;
         for (let x = 0; x <= outCanvas.width; x += 40) { outCtx.beginPath(); outCtx.moveTo(x, 0); outCtx.lineTo(x, outCanvas.height); outCtx.stroke(); }
         for (let y = 0; y <= outCanvas.height; y += 40) { outCtx.beginPath(); outCtx.moveTo(0, y); outCtx.lineTo(outCanvas.width, y); outCtx.stroke(); }
       }
@@ -1076,8 +1285,10 @@ with open("notes.txt", "r") as f:
 
     const PY_TURTLE = {
       color: (c, f) => { turtle.color = c; if (f) turtle.fillColor = f; },
-      pencolor: c => { turtle.color = c; }, fillcolor: c => { turtle.fillColor = c; },
-      pensize: w => { turtle.size = Number(w); }, width: w => { turtle.size = Number(w); },
+      pencolor: c => { turtle.color = c; },
+      fillcolor: c => { turtle.fillColor = c; },
+      pensize: w => { turtle.size = Number(w); },
+      width: w => { turtle.size = Number(w); },
       bgcolor: c => { turtle.bg = c; resetScreen(); },
       clear: () => resetScreen(),
       penup: () => { turtle.penDown = false; }, pu: () => { turtle.penDown = false; },
@@ -1085,20 +1296,31 @@ with open("notes.txt", "r") as f:
       begin_fill: () => { turtle.filling = true; turtle.poly = [[turtle.x, turtle.y]]; },
       end_fill: () => {
         if (turtle.filling && turtle.poly.length > 2) {
-          outCtx.fillStyle = turtle.fillColor; outCtx.beginPath();
+          outCtx.fillStyle = turtle.fillColor;
+          outCtx.beginPath();
           turtle.poly.forEach((pt, idx) => idx === 0 ? outCtx.moveTo(pt[0], pt[1]) : outCtx.lineTo(pt[0], pt[1]));
-          outCtx.closePath(); outCtx.fill();
+          outCtx.closePath();
+          outCtx.fill();
         }
-        turtle.filling = false; turtle.poly = [];
+        turtle.filling = false;
+        turtle.poly = [];
       },
       forward: d => {
-        openScreen(); const rad = turtle.angle * Math.PI / 180;
+        openScreen();
+        const rad = turtle.angle * Math.PI / 180;
         const nx = turtle.x + Math.cos(rad) * Number(d), ny = turtle.y + Math.sin(rad) * Number(d);
         if (turtle.penDown) {
-          outCtx.strokeStyle = turtle.color; outCtx.lineWidth = turtle.size; outCtx.lineCap = 'round';
-          outCtx.beginPath(); outCtx.moveTo(turtle.x, turtle.y); outCtx.lineTo(nx, ny); outCtx.stroke();
+          outCtx.strokeStyle = turtle.color;
+          outCtx.lineWidth = turtle.size;
+          outCtx.lineCap = 'round';
+          outCtx.beginPath();
+          outCtx.moveTo(turtle.x, turtle.y);
+          outCtx.lineTo(nx, ny);
+          outCtx.stroke();
         }
-        turtle.x = nx; turtle.y = ny; if (turtle.filling) turtle.poly.push([nx, ny]);
+        turtle.x = nx;
+        turtle.y = ny;
+        if (turtle.filling) turtle.poly.push([nx, ny]);
         drawTurtleCursor();
       },
       fd: d => PY_TURTLE.forward(d),
@@ -1108,33 +1330,50 @@ with open("notes.txt", "r") as f:
       setheading: a => { turtle.angle = -Number(a); drawTurtleCursor(); }, seth: a => PY_TURTLE.setheading(a),
       home: () => PY_TURTLE.goto(0, 0),
       goto: (x, y) => {
-        openScreen(); const nx = outCanvas.width / 2 + Number(x), ny = outCanvas.height / 2 - Number(y);
+        openScreen();
+        const nx = outCanvas.width / 2 + Number(x), ny = outCanvas.height / 2 - Number(y);
         if (turtle.penDown) {
-          outCtx.strokeStyle = turtle.color; outCtx.lineWidth = turtle.size;
-          outCtx.beginPath(); outCtx.moveTo(turtle.x, turtle.y); outCtx.lineTo(nx, ny); outCtx.stroke();
+          outCtx.strokeStyle = turtle.color;
+          outCtx.lineWidth = turtle.size;
+          outCtx.beginPath();
+          outCtx.moveTo(turtle.x, turtle.y);
+          outCtx.lineTo(nx, ny);
+          outCtx.stroke();
         }
-        turtle.x = nx; turtle.y = ny; if (turtle.filling) turtle.poly.push([nx, ny]);
+        turtle.x = nx;
+        turtle.y = ny;
+        if (turtle.filling) turtle.poly.push([nx, ny]);
         drawTurtleCursor();
       },
       circle: r => {
-        openScreen(); outCtx.strokeStyle = turtle.color; outCtx.lineWidth = turtle.size;
-        outCtx.beginPath(); outCtx.arc(turtle.x, turtle.y, Math.abs(Number(r)), 0, Math.PI * 2); outCtx.stroke();
+        openScreen();
+        outCtx.strokeStyle = turtle.color;
+        outCtx.lineWidth = turtle.size;
+        outCtx.beginPath();
+        outCtx.arc(turtle.x, turtle.y, Math.abs(Number(r)), 0, Math.PI * 2);
+        outCtx.stroke();
       },
       dot: (sz = 6, col) => {
-        openScreen(); outCtx.fillStyle = col || turtle.color;
-        outCtx.beginPath(); outCtx.arc(turtle.x, turtle.y, Number(sz) / 2, 0, Math.PI * 2); outCtx.fill();
+        openScreen();
+        outCtx.fillStyle = col || turtle.color;
+        outCtx.beginPath();
+        outCtx.arc(turtle.x, turtle.y, Number(sz) / 2, 0, Math.PI * 2);
+        outCtx.fill();
       },
       Turtle: () => PY_TURTLE
     };
 
-    // --- PYTHON 3 INTERPRETER ---
     const PY_BUILTINS = {
       len: x => Array.isArray(x) || typeof x === 'string' ? x.length : (x && typeof x === 'object' ? Object.keys(x).length : 0),
       int: x => Math.trunc(Number(x)), float: x => Number(x), str: x => String(x), bool: x => Boolean(x),
       abs: x => Math.abs(x), round: (x, d = 0) => Number(Number(x).toFixed(Number(d))),
       min: (...a) => Math.min(...(Array.isArray(a[0]) ? a[0] : a)), max: (...a) => Math.max(...(Array.isArray(a[0]) ? a[0] : a)),
       sum: a => a.reduce((s, v) => s + Number(v), 0),
-      range: (a, b, s = 1) => { const r = [], start = b === undefined ? 0 : a, stop = b === undefined ? a : b; for (let i = start; s > 0 ? i < stop : i > stop; i += s) r.push(i); return r; },
+      range: (a, b, s = 1) => {
+        const r = [], start = b === undefined ? 0 : a, stop = b === undefined ? a : b;
+        for (let i = start; s > 0 ? i < stop : i > stop; i += s) r.push(i);
+        return r;
+      },
       sorted: a => [...a].sort((x, y) => x - y),
       list: x => Array.isArray(x) ? [...x] : (typeof x === 'string' ? x.split('') : Object.keys(x)),
       ord: c => String(c).charCodeAt(0), chr: n => String.fromCharCode(n),
@@ -1144,6 +1383,7 @@ with open("notes.txt", "r") as f:
     };
 
     function getIndent(line) { return (line.match(/^(\s*)/) || ['', ''])[1].length; }
+
     function compilePython(lines) {
       const jumpMap = {}, funcs = {}, stack = [];
       const closeBlocks = (curInd, endLine, isBranch = false) => {
@@ -1182,12 +1422,13 @@ with open("notes.txt", "r") as f:
       return { jumpMap, funcs };
     }
 
-    function evalPyExpr(exprStr, scope) {
+    function evalPyExpr(exprStr, scope, depth = 0) {
       const strs = [];
       let s = exprStr.trim();
       s = s.replace(/f(["'])(.*?)\1/g, (_, q, body) => {
         const tmpl = '`' + body.replace(/`/g, '\\`').replace(/\{([^}]+)\}/g, '${$1}') + '`';
-        strs.push(tmpl); return `__S${strs.length - 1}__`;
+        strs.push(tmpl);
+        return `__S${strs.length - 1}__`;
       });
       s = s.replace(/(["'])(?:\\.|[^\\])*?\1/g, m => { strs.push(m); return `__S${strs.length - 1}__`; });
 
@@ -1201,7 +1442,7 @@ with open("notes.txt", "r") as f:
       s = s.replace(/__S(\d+)__/g, (_, i) => strs[Number(i)]);
       const ctxScope = { ...PY_BUILTINS, turtle: PY_TURTLE, math: Math, ...scope };
       if (state.program?.funcs) {
-        for (const fn of Object.keys(state.program.funcs)) ctxScope[fn] = (...a) => runPyFuncSync(state.program.funcs[fn], a);
+        for (const fn of Object.keys(state.program.funcs)) ctxScope[fn] = (...a) => runPyFuncSync(state.program.funcs[fn], a, depth + 1);
       }
       const hadFloor = exprStr.includes('//');
       const keys = Object.keys(ctxScope);
@@ -1218,24 +1459,29 @@ with open("notes.txt", "r") as f:
         const t = state.lines[lpc].trim();
         if (!t || t.startsWith('#')) { lpc++; continue; }
         const retM = t.match(/^return(?:\s+(.+))?$/);
-        if (retM) { ret = retM[1] ? evalPyExpr(retM[1], state.env) : null; break; }
+        if (retM) { ret = retM[1] ? evalPyExpr(retM[1], state.env, depth) : null; break; }
         const ifM = t.match(/^if\s+(.+):$/);
-        if (ifM) { lpc = evalPyExpr(ifM[1], state.env) ? lpc + 1 : state.program.jumpMap[lpc].nextOnFalse; continue; }
+        if (ifM) { lpc = evalPyExpr(ifM[1], state.env, depth) ? lpc + 1 : state.program.jumpMap[lpc].nextOnFalse; continue; }
         if (/^(elif|else)/.test(t)) { lpc = state.program.jumpMap[lpc].endPC; continue; }
         const asgM = t.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
-        if (asgM) state.env[asgM[1]] = evalPyExpr(asgM[2], state.env);
+        if (asgM) state.env[asgM[1]] = evalPyExpr(asgM[2], state.env, depth);
         lpc++;
       }
       state.env = saved;
       return ret;
     }
-
     function makeErr(msg, idx) { const e = new Error(msg); e.lineIdx = idx; return e; }
     function logConsole(txt, cls = 'stdout') {
-      const d = document.createElement('div'); d.className = `out-${cls}`; d.textContent = txt;
-      consoleOutput.appendChild(d); consoleOutput.scrollTop = consoleOutput.scrollHeight;
+      const d = document.createElement('div');
+      d.className = `out-${cls}`;
+      d.textContent = txt;
+      consoleOutput.appendChild(d);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
     }
-    function setStatus(txt, cls = '') { $('runStatusBadge').textContent = txt; $('runStatusBadge').className = `status-badge ${cls}`.trim(); }
+    function setStatus(txt, cls = '') {
+      $('runStatusBadge').textContent = txt;
+      $('runStatusBadge').className = `status-badge ${cls}`.trim();
+    }
     function clearErrors() { if (state.errorLineIdx !== -1) { state.errorLineIdx = -1; applyHighlights(); } }
     function syncOverlay() {
       const idx = state.errorLineIdx >= 0 ? state.errorLineIdx : state.execLineIdx;
@@ -1261,46 +1507,79 @@ with open("notes.txt", "r") as f:
       if (prompt) logConsole(prompt, 'stdout');
       return new Promise((res, rej) => {
         state.pendingInputResolver = v => id === state.executionId ? res(v) : rej(new Error('__ABORT__'));
-        consoleInput.disabled = false; btnSubmitInput.disabled = false;
-        consoleInput.placeholder = prompt || 'Enter input...'; consoleInput.classList.add('input-active');
-        setStatus('INPUT', 'waiting'); setTimeout(() => consoleInput.focus(), 20);
+        consoleInput.disabled = false;
+        btnSubmitInput.disabled = false;
+        consoleInput.placeholder = prompt || 'Enter input...';
+        consoleInput.classList.add('input-active');
+        setStatus('INPUT', 'waiting');
+        setTimeout(() => consoleInput.focus(), 20);
       });
     }
     btnSubmitInput.onclick = () => {
       if (!state.pendingInputResolver) return;
-      const v = consoleInput.value; consoleInput.value = '';
-      consoleInput.disabled = true; btnSubmitInput.disabled = true; consoleInput.classList.remove('input-active');
-      logConsole('>>> ' + v, 'echo');
-      const r = state.pendingInputResolver; state.pendingInputResolver = null; r(v);
+      const v = consoleInput.value;
+      consoleInput.value = '';
+      consoleInput.disabled = true;
+      btnSubmitInput.disabled = true;
+      consoleInput.classList.remove('input-active');
+      logConsole(`>>> ${v}`, 'echo');
+      const r = state.pendingInputResolver;
+      state.pendingInputResolver = null;
+      r(v);
     };
     consoleInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); btnSubmitInput.click(); } };
 
     async function stepPython(execId) {
-      if (!state.program) { state.lines = codeTextarea.value.split('\n'); state.program = compilePython(state.lines); }
+      if (!state.program) {
+        state.lines = codeTextarea.value.split('\n');
+        state.program = compilePython(state.lines);
+      }
 
       while (state.loopStack.length && state.pc >= state.loopStack[state.loopStack.length - 1].endPC) {
         const top = state.loopStack[state.loopStack.length - 1];
         if (top.kind === 'FOR') {
           top.idx++;
-          if (top.idx < top.items.length) { state.env[top.varName] = top.items[top.idx]; state.pc = top.headerPC + 1; break; }
-          else state.loopStack.pop();
+          if (top.idx < top.items.length) {
+            state.env[top.varName] = top.items[top.idx];
+            state.pc = top.headerPC + 1;
+            break;
+          } else {
+            state.loopStack.pop();
+          }
         } else if (top.kind === 'WHILE') {
-          if (evalPyExpr(top.cond, state.env)) { state.pc = top.headerPC + 1; break; }
-          else state.loopStack.pop();
+          if (evalPyExpr(top.cond, state.env)) {
+            state.pc = top.headerPC + 1;
+            break;
+          } else {
+            state.loopStack.pop();
+          }
         }
       }
 
       if (state.pc >= state.lines.length) {
         logConsole('— Execution finished —', 'info');
         state.running = state.paused = state.skipToIO = false;
-        setStatus('FINISHED'); $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary';
-        state.execLineIdx = -1; applyHighlights(); return false;
+        setStatus('FINISHED');
+        $('btnRun').textContent = '▶ Run';
+        $('btnRun').className = 'btn btn-primary';
+        state.execLineIdx = -1;
+        applyHighlights();
+        if (state.activeTab === 'tabFlowchart') renderFlowchart();
+        return false;
       }
 
       const cur = state.pc, t = state.lines[cur].trim();
-      state.execLineIdx = cur; applyHighlights();
-      if (!t || t.startsWith('#') || /^(?:import|from)\s+/.test(t)) { state.pc++; return { io: false }; }
-      if (/^def\s+/.test(t)) { state.pc = state.program.jumpMap[cur].endPC; return { io: false }; }
+      state.execLineIdx = cur;
+      applyHighlights();
+      if (state.activeTab === 'tabFlowchart') renderFlowchart();
+      if (!t || t.startsWith('#') || /^(?:import|from)\s+/.test(t)) {
+        state.pc++;
+        return { io: false };
+      }
+      if (/^def\s+/.test(t)) {
+        state.pc = state.program.jumpMap[cur].endPC;
+        return { io: false };
+      }
 
       let isIO = false, outStr = '', chg = '';
 
@@ -1311,17 +1590,21 @@ with open("notes.txt", "r") as f:
         let val = await waitInput(prompt, execId);
         if (inpM[2] === 'int') val = parseInt(val, 10) || 0;
         else if (inpM[2] === 'float') val = parseFloat(val) || 0;
-        state.env[inpM[1]] = val; chg = `${inpM[1]}=${JSON.stringify(val)}`;
-        setStatus('RUNNING'); state.pc++;
+        state.env[inpM[1]] = val;
+        chg = `${inpM[1]}=${JSON.stringify(val)}`;
+        setStatus('RUNNING');
+        state.pc++;
       } else if (/^print\((.*)\)$/.test(t)) {
         isIO = true;
         const inner = t.match(/^print\((.*)\)$/)[1];
         const parts = inner.trim() ? evalPyExpr(`[${inner}]`, state.env) : [''];
         outStr = parts.map(p => typeof p === 'object' && p !== null ? JSON.stringify(p) : String(p)).join(' ');
-        logConsole(outStr, 'stdout'); state.pc++;
+        logConsole(outStr, 'stdout');
+        state.pc++;
       } else if (/^if\s+(.+):$/.test(t)) {
         const cond = Boolean(evalPyExpr(t.match(/^if\s+(.+):$/)[1], state.env));
-        chg = `if -> ${cond}`; state.pc = cond ? cur + 1 : state.program.jumpMap[cur].nextOnFalse;
+        chg = `if -> ${cond}`;
+        state.pc = cond ? cur + 1 : state.program.jumpMap[cur].nextOnFalse;
       } else if (/^elif\s+(.+):$/.test(t)) {
         state.pc = state.program.jumpMap[cur].endPC;
       } else if (/^else\s*:$/.test(t)) {
@@ -1332,42 +1615,60 @@ with open("notes.txt", "r") as f:
         const items = typeof raw === 'string' ? raw.split('') : (Array.isArray(raw) ? raw : Object.keys(raw));
         const endPC = state.program.jumpMap[cur].endPC;
         if (items.length) {
-          state.env[m[1]] = items[0]; chg = `${m[1]}=${JSON.stringify(items[0])}`;
+          state.env[m[1]] = items[0];
+          chg = `${m[1]}=${JSON.stringify(items[0])}`;
           state.loopStack.push({ kind: 'FOR', varName: m[1], items, idx: 0, headerPC: cur, endPC });
           state.pc = cur + 1;
-        } else state.pc = endPC;
+        } else {
+          state.pc = endPC;
+        }
       } else if (/^while\s+(.+):$/.test(t)) {
         const cond = t.match(/^while\s+(.+):$/)[1];
         const endPC = state.program.jumpMap[cur].endPC;
-        if (evalPyExpr(cond, state.env)) { state.loopStack.push({ kind: 'WHILE', cond, headerPC: cur, endPC }); state.pc = cur + 1; }
-        else state.pc = endPC;
+        if (evalPyExpr(cond, state.env)) {
+          state.loopStack.push({ kind: 'WHILE', cond, headerPC: cur, endPC });
+          state.pc = cur + 1;
+        } else {
+          state.pc = endPC;
+        }
       } else if (/^break$/.test(t)) {
-        const top = state.loopStack.pop(); state.pc = top ? top.endPC : cur + 1;
+        const top = state.loopStack.pop();
+        state.pc = top ? top.endPC : cur + 1;
       } else if (/^continue$/.test(t)) {
-        const top = state.loopStack[state.loopStack.length - 1]; state.pc = top ? top.endPC : cur + 1;
+        const top = state.loopStack[state.loopStack.length - 1];
+        state.pc = top ? top.endPC : cur + 1;
       } else if (/^with\s+open\((.+)\)\s+as\s+([a-zA-Z_]\w*):$/.test(t)) {
         const m = t.match(/^with\s+open\((.+)\)\s+as\s+([a-zA-Z_]\w*):$/);
         const args = evalPyExpr(`[${m[1]}]`, state.env);
         const fname = String(args[0]), fmode = String(args[1] || 'r');
-        if (fmode === 'w' || !state.files[fname]) state.files[fname] = { mode: fmode, lines: [], cursor: 0, open: true };
-        else { state.files[fname].mode = fmode; state.files[fname].open = true; if (fmode === 'r') state.files[fname].cursor = 0; }
+        if (fmode === 'w' || !state.files[fname]) {
+          state.files[fname] = { mode: fmode, lines: [], cursor: 0, open: true };
+        } else {
+          state.files[fname].mode = fmode;
+          state.files[fname].open = true;
+          if (fmode === 'r') state.files[fname].cursor = 0;
+        }
         state.env[m[2]] = {
           write: txt => { state.files[fname].lines.push(...String(txt).replace(/\n$/, '').split('\n')); },
           readlines: () => state.files[fname].lines,
           read: () => state.files[fname].lines.join('\n')
         };
-        chg = `open(${fname}, ${fmode})`; state.pc++;
+        chg = `open(${fname}, ${fmode})`;
+        state.pc++;
       } else if (/^([a-zA-Z_]\w*)\.append\((.+)\)$/.test(t)) {
         const m = t.match(/^([a-zA-Z_]\w*)\.append\((.+)\)$/);
         const val = evalPyExpr(m[2], state.env);
-        state.env[m[1]].push(val); chg = `${m[1]}.append(${JSON.stringify(val)})`; state.pc++;
+        state.env[m[1]].push(val);
+        chg = `${m[1]}.append(${JSON.stringify(val)})`;
+        state.pc++;
       } else if (/^([a-zA-Z_]\w*)\[([^\]]+)\]\s*(\+=|-=|=)\s*(.+)$/.test(t)) {
         const m = t.match(/^([a-zA-Z_]\w*)\[([^\]]+)\]\s*(\+=|-=|=)\s*(.+)$/);
         const key = evalPyExpr(m[2], state.env), val = evalPyExpr(m[4], state.env);
         if (m[3] === '+=') state.env[m[1]][key] = (state.env[m[1]][key] || 0) + val;
         else if (m[3] === '-=') state.env[m[1]][key] = (state.env[m[1]][key] || 0) - val;
         else state.env[m[1]][key] = val;
-        chg = `${m[1]}[${JSON.stringify(key)}]=${JSON.stringify(state.env[m[1]][key])}`; state.pc++;
+        chg = `${m[1]}[${JSON.stringify(key)}]=${JSON.stringify(state.env[m[1]][key])}`;
+        state.pc++;
       } else if (/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|\/\/=|%=|=)\s*(.+)$/.test(t)) {
         const m = t.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|\/\/=|%=|=)\s*(.+)$/);
         const val = evalPyExpr(m[3], state.env);
@@ -1378,10 +1679,13 @@ with open("notes.txt", "r") as f:
         else if (m[2] === '/=') state.env[m[1]] /= val;
         else if (m[2] === '//=') state.env[m[1]] = Math.trunc(state.env[m[1]] / val);
         else if (m[2] === '%=') state.env[m[1]] %= val;
-        chg = `${m[1]}=${JSON.stringify(state.env[m[1]])}`; state.pc++;
+        chg = `${m[1]}=${JSON.stringify(state.env[m[1]])}`;
+        state.pc++;
       } else {
         if (/^turtle\./.test(t)) isIO = true;
-        evalPyExpr(t, state.env); chg = t; state.pc++;
+        evalPyExpr(t, state.env);
+        chg = t;
+        state.pc++;
       }
 
       while (state.pc < state.lines.length && state.pc !== cur + 1) {
@@ -1390,12 +1694,16 @@ with open("notes.txt", "r") as f:
           const cond = Boolean(evalPyExpr(nxt.match(/^elif\s+(.+):$/)[1], state.env));
           if (cond) { state.pc = state.pc + 1; break; }
           state.pc = state.program.jumpMap[state.pc].nextOnFalse;
-        } else if (/^else\s*:$/.test(nxt)) { state.pc = state.pc + 1; break; } else break;
+        } else if (/^else\s*:$/.test(nxt)) {
+          state.pc = state.pc + 1;
+          break;
+        } else {
+          break;
+        }
       }
 
       state.traceHistory.push({ line: cur + 1, stmt: t, chg, out: outStr });
       renderInspectors();
-      renderFlowchart();
       return { io: isIO };
     }
 
@@ -1436,115 +1744,116 @@ with open("notes.txt", "r") as f:
     }
 
     function applyFlowTransform() {
-      const stage = document.getElementById('flowchartStage');
-      const wrap = document.getElementById('flowchartWrap');
+      const stage = $('flowchartStage'), wrap = $('flowchartWrap');
       if (!stage || !wrap) return;
-      const vw = wrap.clientWidth || 360, vh = wrap.clientHeight || 360;
-      const sw = flowState.svgW * flowState.zoom, sh = flowState.svgH * flowState.zoom;
+      const vw = wrap.clientWidth || 360, vh = wrap.clientHeight || 360, sw = flowState.svgW * flowState.zoom, sh = flowState.svgH * flowState.zoom;
       flowState.x = (sw <= vw - 24) ? Math.max(12, Math.min(vw - sw - 12, flowState.x)) : Math.max(vw - sw - 24, Math.min(24, flowState.x));
       flowState.y = (sh <= vh - 56) ? Math.max(12, Math.min(vh - sh - 52, flowState.y)) : Math.max(vh - sh - 52, Math.min(24, flowState.y));
       stage.style.transform = `translate3d(${flowState.x}px, ${flowState.y}px, 0) scale(${flowState.zoom})`;
     }
 
     function fitFlowchart() {
-      const wrap = document.getElementById('flowchartWrap');
-      if (!wrap || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
-      const vw = wrap.clientWidth;
-      const fitZ = Math.max(0.28, Math.min(1.0, (vw - 24) / Math.max(1, flowState.svgW)));
-      flowState.zoom = Number(fitZ.toFixed(3));
+      const wrap = $('flowchartWrap');
+      if (!wrap || wrap.clientWidth <= 0) return;
+      const vw = wrap.clientWidth, vh = wrap.clientHeight || 360;
+      flowState.zoom = Number(Math.max(0.24, Math.min(1.0, (vw - 24) / Math.max(1, flowState.svgW), (vh - 54) / Math.max(1, flowState.svgH))).toFixed(3));
       flowState.x = Math.round((vw - flowState.svgW * flowState.zoom) / 2);
       flowState.y = 14;
       applyFlowTransform();
     }
 
-    function zoomFlowchart(factor, focalX = null, focalY = null) {
-      const wrap = document.getElementById('flowchartWrap');
+    function zoomFlowchart(f, fx = null, fy = null) {
+      const wrap = $('flowchartWrap');
       if (!wrap) return;
       flowState.userInteracted = true;
-      const vw = wrap.clientWidth || 360, vh = wrap.clientHeight || 360;
-      const cx = focalX !== null ? focalX : vw / 2, cy = focalY !== null ? focalY : vh / 2;
-      const oldZ = flowState.zoom;
-      const newZ = Math.max(0.22, Math.min(3.0, Number((oldZ * factor).toFixed(3))));
-      const ratio = newZ / oldZ;
-      flowState.x = cx - (cx - flowState.x) * ratio;
-      flowState.y = cy - (cy - flowState.y) * ratio;
-      flowState.zoom = newZ;
+      const cx = fx ?? (wrap.clientWidth / 2), cy = fy ?? (wrap.clientHeight / 2), oz = flowState.zoom;
+      const nz = Math.max(0.2, Math.min(3.0, Number((oz * f).toFixed(3)))), r = nz / oz;
+      flowState.x = cx - (cx - flowState.x) * r;
+      flowState.y = cy - (cy - flowState.y) * r;
+      flowState.zoom = nz;
       applyFlowTransform();
     }
 
-    (function initFlowchartPanZoom() {
-      const wrap = document.getElementById('flowchartWrap');
-      const btnIn = document.getElementById('btnFlowZoomIn'), btnOut = document.getElementById('btnFlowZoomOut');
-      if (!wrap || !btnIn || !btnOut) return;
-      [btnIn, btnOut].forEach(b => {
+    (function initPreviewPanZoom() {
+      const wrap = $('flowchartWrap'), bIn = $('btnFlowZoomIn'), bOut = $('btnFlowZoomOut');
+      if (!wrap || !bIn || !bOut) return;
+      [bIn, bOut].forEach(b => {
         b.addEventListener('pointerdown', e => e.stopPropagation());
         b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
       });
-      btnIn.addEventListener('click', e => { e.stopPropagation(); zoomFlowchart(1.2); });
-      btnOut.addEventListener('click', e => { e.stopPropagation(); zoomFlowchart(1 / 1.2); });
+      bIn.onclick = e => { e.stopPropagation(); zoomFlowchart(1.2); };
+      bOut.onclick = e => { e.stopPropagation(); zoomFlowchart(1 / 1.2); };
       wrap.addEventListener('wheel', e => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const r = wrap.getBoundingClientRect();
+          zoomFlowchart(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+          return;
+        }
         e.preventDefault();
-        const r = wrap.getBoundingClientRect();
-        zoomFlowchart(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+        flowState.userInteracted = true;
+        flowState.y -= e.deltaY;
+        applyFlowTransform();
       }, { passive: false });
       wrap.addEventListener('pointerdown', e => {
         if (e.target.closest('.flowchart-zoom-controls')) return;
         const now = Date.now();
         if (flowPointers.size === 0 && now - _flowLastTap < 280) {
-          _flowLastTap = 0; flowState.userInteracted = false; fitFlowchart(); return;
+          _flowLastTap = 0;
+          flowState.userInteracted = false;
+          fitFlowchart();
+          return;
         }
         _flowLastTap = now;
         wrap.setPointerCapture(e.pointerId);
         flowPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        wrap.classList.add('panning'); _flowLastPinch = null; _flowLastMid = null;
+        wrap.classList.add('panning');
+        _flowLastPinch = null;
       });
       wrap.addEventListener('pointermove', e => {
         if (!flowPointers.has(e.pointerId)) return;
         const prev = flowPointers.get(e.pointerId);
         flowPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (flowPointers.size === 1) {
-          const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { flowState.userInteracted = true; flowState.x += dx; flowState.y += dy; applyFlowTransform(); }
+          flowState.userInteracted = true;
+          flowState.x += e.clientX - prev.x;
+          flowState.y += e.clientY - prev.y;
+          applyFlowTransform();
         } else if (flowPointers.size === 2) {
-          const pts = Array.from(flowPointers.values());
-          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          const r = wrap.getBoundingClientRect();
+          const pts = Array.from(flowPointers.values()), dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), r = wrap.getBoundingClientRect();
           const mid = { x: (pts[0].x + pts[1].x) / 2 - r.left, y: (pts[0].y + pts[1].y) / 2 - r.top };
           if (_flowLastPinch && _flowLastMid && dist > 10) {
-            flowState.x += mid.x - _flowLastMid.x; flowState.y += mid.y - _flowLastMid.y;
+            flowState.x += mid.x - _flowLastMid.x;
+            flowState.y += mid.y - _flowLastMid.y;
             zoomFlowchart(dist / _flowLastPinch, mid.x, mid.y);
           }
-          _flowLastPinch = dist; _flowLastMid = mid;
+          _flowLastPinch = dist;
+          _flowLastMid = mid;
         }
       });
-      const endPtr = e => {
+      const end = e => {
         flowPointers.delete(e.pointerId);
         try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
-        if (flowPointers.size < 2) { _flowLastPinch = null; _flowLastMid = null; }
+        if (flowPointers.size < 2) _flowLastPinch = null;
         if (flowPointers.size === 0) wrap.classList.remove('panning');
       };
-      wrap.addEventListener('pointerup', endPtr);
-      wrap.addEventListener('pointercancel', endPtr);
+      wrap.addEventListener('pointerup', end);
+      wrap.addEventListener('pointercancel', end);
     })();
 
-    function computePythonFlowIndents(nodes) {
-      const stack = [0];
-      return nodes.map(n => {
-        while (stack.length > 1 && n.rawIndent < stack[stack.length - 1]) stack.pop();
-        if (n.rawIndent > stack[stack.length - 1]) stack.push(n.rawIndent);
-        return Math.min(3, stack.length - 1);
-      });
-    }
-
     function renderFlowchart() {
-      const svg = $('flowchartSvg'), rawLines = codeTextarea.value.split('\n'), nodes = [];
+      const svg = $('flowchartSvg');
+      const rawLines = codeTextarea.value.split('\n');
+      const items = [];
       rawLines.forEach((raw, i) => {
         const t = raw.trim();
-        if (t && !t.startsWith('#')) nodes.push({ t, i, rawIndent: raw.replace(/\t/g, '    ').match(/^(\s*)/)[1].length });
+        if (t && !t.startsWith('#')) {
+          items.push({ t, i, ind: Math.min(3, Math.floor(raw.replace(/\t/g, '    ').match(/^(\s*)/)[1].length / 4)) });
+        }
       });
 
       svg.innerHTML = '';
-      if (!nodes.length) {
+      if (!items.length) {
         flowState.svgW = 300; flowState.svgH = 120;
         svg.setAttribute('width', '300'); svg.setAttribute('height', '120'); svg.setAttribute('viewBox', '0 0 300 120');
         svg.innerHTML = '<text x="150" y="64" fill="#64748b" font-size="12" text-anchor="middle">Write Python code to view flowchart</text>';
@@ -1552,73 +1861,113 @@ with open("notes.txt", "r") as f:
         return;
       }
 
-      const indents = computePythonFlowIndents(nodes), H = 44;
-      let maxOtherW = Math.max(measureFlowText('START'), measureFlowText('STOP')), maxDiamondW = 0;
-
-      const typedNodes = nodes.map((n, idx) => {
-        const t = n.t, tw = measureFlowText(t);
-        let shape = 'rect', bg = '#0f2942', border = '#60a5fa';
-        if (/^(if|elif|while)\b/.test(t) && t.endsWith(':')) shape = 'diamond';
-        else if (/^print\s*\(/.test(t) || /^[a-zA-Z_]\w*\s*=\s*(?:(?:int|float|str)\(\s*)?input\s*\(/.test(t) || /^with\s+open\b/.test(t) || /\.(?:write|read|readlines)\s*\(/.test(t)) { shape = 'io'; bg = '#064e3b'; border = '#34d399'; }
-        else if (/^turtle\./.test(t)) { shape = 'io'; bg = '#0c2d48'; border = '#38bdf8'; }
-        else if (/^(for|def)\b/.test(t) || /^return\b/.test(t) || /^(break|continue)$/.test(t)) { shape = 'sub'; bg = '#31102f'; border = '#fb7185'; }
-        else if (/^else\s*:/.test(t) || /^(import|from)\s+/.test(t)) { bg = '#1e293b'; border = '#64748b'; }
-        if (shape === 'diamond') maxDiamondW = Math.max(maxDiamondW, tw); else maxOtherW = Math.max(maxOtherW, tw);
-        return { ...n, indent: indents[idx], shape, bg, border };
+      const H = 42;
+      const formattedItems = items.map(it => {
+        const maxLen = 24;
+        const disp = it.t.length > maxLen ? it.t.slice(0, maxLen - 1) + '…' : it.t;
+        return { ...it, disp, tw: measureFlowText(disp) };
       });
 
-      const W = Math.max(220, Math.ceil(maxOtherW + 58), Math.ceil((maxDiamondW + 30) / 0.64));
-      const indentStep = 14, maxOff = typedNodes.reduce((m, n) => Math.max(m, n.indent * indentStep), 0);
-      const cx = Math.ceil(24 + W / 2), svgW = Math.ceil(cx + maxOff + W / 2 + 24), stepY = H + 24;
+      let maxTw = 120;
+      formattedItems.forEach(it => { maxTw = Math.max(maxTw, it.tw + 44); });
+      const W = Math.min(260, Math.max(150, Math.ceil(maxTw)));
+      const cx = Math.ceil(40 + W / 2), stepY = H + 26;
       let y = 20;
       const parts = [];
-      const pushArrow = (x1, y1, x2, y2) => parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="1.5"/><polygon points="${x2},${y2} ${x2 - 4},${y2 - 6} ${x2 + 4},${y2 - 6}" fill="#94a3b8"/>`);
-      const pushPill = (px, py, txt, bg, border) => parts.push(`<rect x="${px - W/2}" y="${py}" width="${W}" height="${H}" rx="${H/2}" fill="${bg}" stroke="${border}" stroke-width="1.6"/><text x="${px}" y="${py + H/2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(txt)}</text>`);
+
+      const pushPill = (px, py, txt, bg, border) => {
+        parts.push(`<rect x="${px - W / 2}" y="${py}" width="${W}" height="${H}" rx="${H / 2}" fill="${bg}" stroke="${border}" stroke-width="1.6"/><text x="${px}" y="${py + H / 2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(txt)}</text>`);
+      };
+
+      const pushOrthoArrow = (x1, y1, x2, y2) => {
+        let d = '';
+        if (Math.abs(x1 - x2) <= 1) {
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+        } else {
+          const my = Math.round((y1 + y2) / 2);
+          d = `M ${x1} ${y1} L ${x1} ${my} L ${x2} ${my} L ${x2} ${y2}`;
+        }
+        parts.push(`<path d="${d}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="miter"/><polygon points="${x2},${y2} ${x2 - 4},${y2 - 6} ${x2 + 4},${y2 - 6}" fill="#94a3b8"/>`);
+      };
 
       pushPill(cx, y, 'START', '#581c87', '#a855f7');
       let prevX = cx, prevBottom = y + H;
       y += stepY;
 
-      typedNodes.forEach(n => {
-        const x = cx + n.indent * indentStep, isErr = n.i === state.errorLineIdx, isActive = !isErr && n.i === state.execLineIdx;
-        pushArrow(prevX, prevBottom, x, y);
-        if (n.shape === 'io') {
-          const pts = `${x - W/2 + 14},${y} ${x + W/2},${y} ${x + W/2 - 14},${y + H} ${x - W/2},${y + H}`;
-          parts.push(`<polygon points="${pts}" fill="${isErr ? '#7f1d1d' : n.bg}" stroke="${isErr ? '#ef4444' : (isActive ? '#fff' : n.border)}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
-        } else if (n.shape === 'diamond') {
-          const pts = `${x},${y} ${x + W/2},${y + H/2} ${x},${y + H} ${x - W/2},${y + H/2}`;
-          parts.push(`<polygon points="${pts}" fill="${isErr ? '#7f1d1d' : '#78350f'}" stroke="${isErr ? '#ef4444' : (isActive ? '#fff' : '#fbbf24')}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#ffffff" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
-        } else if (n.shape === 'sub') {
-          const st = isErr ? '#ef4444' : (isActive ? '#fff' : n.border);
-          parts.push(`<rect x="${x - W/2}" y="${y}" width="${W}" height="${H}" rx="6" fill="${isErr ? '#7f1d1d' : n.bg}" stroke="${st}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><line x1="${x - W/2 + 10}" y1="${y}" x2="${x - W/2 + 10}" y2="${y + H}" stroke="${st}" stroke-width="1"/><line x1="${x + W/2 - 10}" y1="${y}" x2="${x + W/2 - 10}" y2="${y + H}" stroke="${st}" stroke-width="1"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
+      formattedItems.forEach(it => {
+        const x = cx + it.ind * 16;
+        const isErr = it.i === state.errorLineIdx, isAct = !isErr && it.i === state.execLineIdx;
+        pushOrthoArrow(prevX, prevBottom, x, y);
+
+        const isCond = /^(if|elif|while)\b/.test(it.t) && it.t.endsWith(':');
+        const isIO = /^print\s*\(/.test(it.t) || /^[a-zA-Z_]\w*\s*=\s*(?:(?:int|float|str)\(\s*)?input\s*\(/.test(it.t) || /^with\s+open\b/.test(it.t);
+        const isSub = /^(for|def)\b/.test(it.t) || /^return\b/.test(it.t) || /^(break|continue)$/.test(it.t);
+        const isTurtle = /^turtle\./.test(it.t);
+
+        const bg = isCond ? '#451a03' : isIO ? '#064e3b' : isTurtle ? '#0c2d48' : isSub ? '#31102f' : '#0f2942';
+        const border = isCond ? '#fbbf24' : isIO ? '#34d399' : isTurtle ? '#38bdf8' : isSub ? '#fb7185' : '#60a5fa';
+        const stroke = isErr ? '#ef4444' : isAct ? '#ffffff' : border;
+        const fill = isErr ? '#7f1d1d' : bg;
+        const sw = isErr || isAct ? 2.5 : 1.6;
+
+        if (isCond) {
+          const pts = `${x},${y} ${x + W / 2},${y + H / 2} ${x},${y + H} ${x - W / 2},${y + H / 2}`;
+          parts.push(`<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
+        } else if (isIO || isTurtle) {
+          const pts = `${x - W / 2 + 14},${y} ${x + W / 2},${y} ${x + W / 2 - 14},${y + H} ${x - W / 2},${y + H}`;
+          parts.push(`<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
+        } else if (isSub) {
+          parts.push(`<rect x="${x - W / 2}" y="${y}" width="${W}" height="${H}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><line x1="${x - W / 2 + 9}" y1="${y}" x2="${x - W / 2 + 9}" y2="${y + H}" stroke="${stroke}"/><line x1="${x + W / 2 - 9}" y1="${y}" x2="${x + W / 2 - 9}" y2="${y + H}" stroke="${stroke}"/>`);
         } else {
-          parts.push(`<rect x="${x - W/2}" y="${y}" width="${W}" height="${H}" rx="6" fill="${isErr ? '#7f1d1d' : n.bg}" stroke="${isErr ? '#ef4444' : (isActive ? '#fff' : n.border)}" stroke-width="${isErr || isActive ? 2.5 : 1.5}"/><text x="${x}" y="${y + H/2 + 3.5}" fill="#e2e8f0" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(n.t)}</text>`);
+          parts.push(`<rect x="${x - W / 2}" y="${y}" width="${W}" height="${H}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
         }
-        prevX = x; prevBottom = y + H; y += stepY;
+        parts.push(`<text x="${x}" y="${y + H / 2 + 3.5}" fill="#f8fafc" font-size="10.5" font-family="'JetBrains Mono', monospace" font-weight="600" text-anchor="middle">${esc(it.disp)}</text>`);
+
+        prevX = x;
+        prevBottom = y + H;
+        y += stepY;
       });
 
-      pushArrow(prevX, prevBottom, cx, y);
+      pushOrthoArrow(prevX, prevBottom, cx, y);
       pushPill(cx, y, 'STOP', '#3b0764', '#c084fc');
-      const svgH = y + H + 24;
+
+      const svgH = y + H + 28;
+      const svgW = Math.max(340, Math.ceil(cx + 48 + W / 2));
       flowState.svgW = svgW; flowState.svgH = svgH;
-      svg.setAttribute('width', String(svgW)); svg.setAttribute('height', String(svgH)); svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+      svg.setAttribute('width', String(svgW));
+      svg.setAttribute('height', String(svgH));
+      svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
       svg.innerHTML = parts.join('');
       if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform();
     }
 
-    function syncAll() { 
-      renderFlowchart(); 
-      applyHighlights(); 
-     saveCode(); }
+    function syncAll() {
+      renderFlowchart();
+      applyHighlights();
+      saveCode();
+    }
 
     function resetAll(clearCon = false) {
-      state.executionId++; state.running = state.paused = state.skipToIO = false; state.pc = 0; state.program = null;
-      state.env = {}; state.files = {}; state.loopStack = []; state.traceHistory = []; state.pendingInputResolver = null;
+      state.executionId++;
+      state.running = state.paused = state.skipToIO = false;
+      state.pc = 0;
+      state.program = null;
+      state.env = {};
+      state.files = {};
+      state.loopStack = [];
+      state.traceHistory = [];
+      state.pendingInputResolver = null;
       state.errorLineIdx = state.execLineIdx = -1;
       if (clearCon) consoleOutput.innerHTML = '';
-      consoleInput.disabled = btnSubmitInput.disabled = true; consoleInput.value = ''; consoleInput.classList.remove('input-active');
-      setStatus('READY'); $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary';
-      resetScreen(); renderInspectors(); syncAll();
+      consoleInput.disabled = btnSubmitInput.disabled = true;
+      consoleInput.value = '';
+      consoleInput.classList.remove('input-active');
+      setStatus('READY');
+      $('btnRun').textContent = '▶ Run';
+      $('btnRun').className = 'btn btn-primary';
+      resetScreen();
+      renderInspectors();
+      syncAll();
     }
 
     async function runLoop(id) {
@@ -1626,44 +1975,117 @@ with open("notes.txt", "r") as f:
         try {
           const r = await stepPython(id);
           if (!r) break;
-          if (state.skipToIO && r.io) { state.paused = true; state.skipToIO = false; setStatus('PAUSED (I/O)', 'paused'); $('btnRun').textContent = '▶ Resume'; break; }
+          if (state.skipToIO && r.io) {
+            state.paused = true;
+            state.skipToIO = false;
+            setStatus('PAUSED (I/O)', 'paused');
+            $('btnRun').textContent = '▶ Resume';
+            break;
+          }
           if (!state.skipToIO) await new Promise(res => setTimeout(res, Math.max(10, 610 - state.speed)));
         } catch (err) {
           if (err.message !== '__ABORT__') {
             state.errorLineIdx = Number.isInteger(err.lineIdx) ? err.lineIdx : state.pc;
             logConsole(`Error (Line ${state.errorLineIdx + 1}): ${err.message}`, 'err');
-            setStatus('ERROR', 'error'); applyHighlights(); renderFlowchart();
+            setStatus('ERROR', 'error');
+            applyHighlights();
+            renderFlowchart();
           }
-          state.running = state.paused = false; $('btnRun').textContent = '▶ Run'; $('btnRun').className = 'btn btn-primary'; break;
+          state.running = state.paused = false;
+          $('btnRun').textContent = '▶ Run';
+          $('btnRun').className = 'btn btn-primary';
+          break;
         }
       }
     }
 
     $('btnRun').onclick = () => {
       if (state.mode === 'block') syncBlocksToText(false);
-      if (state.running && !state.paused) { state.paused = true; setStatus('PAUSED', 'paused'); $('btnRun').textContent = '▶ Resume'; return; }
-      if (state.running && state.paused) { state.paused = false; setStatus('RUNNING'); $('btnRun').textContent = '⏸ Pause'; $('btnRun').className = 'btn btn-warning'; runLoop(state.executionId); return; }
-      resetAll(false); state.running = true; setStatus('RUNNING'); $('btnRun').textContent = '⏸ Pause'; $('btnRun').className = 'btn btn-warning'; runLoop(state.executionId);
+      if (state.running && !state.paused) {
+        state.paused = true;
+        setStatus('PAUSED', 'paused');
+        $('btnRun').textContent = '▶ Resume';
+        return;
+      }
+      if (state.running && state.paused) {
+        state.paused = false;
+        setStatus('RUNNING');
+        $('btnRun').textContent = '⏸ Pause';
+        $('btnRun').className = 'btn btn-warning';
+        runLoop(state.executionId);
+        return;
+      }
+      resetAll(false);
+      state.running = true;
+      setStatus('RUNNING');
+      $('btnRun').textContent = '⏸ Pause';
+      $('btnRun').className = 'btn btn-warning';
+      runLoop(state.executionId);
     };
+
     $('btnStep').onclick = async () => {
       if (state.mode === 'block') syncBlocksToText(false);
-      if (!state.running) { resetAll(false); state.running = true; state.paused = true; }
+      if (!state.running) {
+        resetAll(false);
+        state.running = true;
+        state.paused = true;
+      }
       setStatus('STEP', 'paused');
-      try { await stepPython(state.executionId); } catch (e) { logConsole(`Error (Line ${state.pc + 1}): ${e.message}`, 'err'); setStatus('ERROR', 'error'); }
+      try {
+        await stepPython(state.executionId);
+      } catch (e) {
+        if (e.message !== '__ABORT__') {
+          logConsole(`Error (Line ${state.pc + 1}): ${e.message}`, 'err');
+          setStatus('ERROR', 'error');
+        }
+      }
     };
-    $('btnSkipIO').onclick = () => { state.skipToIO = true; if (!state.running || state.paused) { state.paused = false; if (!state.running) { resetAll(false); state.running = true; } $('btnRun').textContent = '⏸ Pause'; runLoop(state.executionId); } };
-    $('btnResetConsole').onclick = () => resetAll(true);
-    $('btnClearCode').onclick = () => { flowState.userInteracted = false; pushUndo(''); codeTextarea.value = ''; resetAll(false); if (state.mode === 'block') renderTextToBlocks(''); };
-    $('speedSlider').oninput = e => { state.speed = Number(e.target.value); saveSettings(); };
 
-    // --- TABS, CATALOG, PRESETS, FILES ---
-    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
-      document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); $(b.dataset.tab).classList.add('active'); state.activeTab = b.dataset.tab; if (state.activeTab === 'tabFlowchart') requestAnimationFrame(() => { if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform(); }); saveSettings();
+    $('btnSkipIO').onclick = () => {
+      state.skipToIO = true;
+      if (!state.running || state.paused) {
+        state.paused = false;
+        if (!state.running) {
+          resetAll(false);
+          state.running = true;
+        }
+        $('btnRun').textContent = '⏸ Pause';
+        runLoop(state.executionId);
+      }
+    };
+
+    $('btnResetConsole').onclick = () => resetAll(true);
+    $('btnClearCode').onclick = () => {
+      flowState.userInteracted = false;
+      pushUndo('');
+      codeTextarea.value = '';
+      resetAll(false);
+      if (state.mode === 'block') renderTextToBlocks('');
+    };
+    $('speedSlider').oninput = e => {
+      state.speed = Number(e.target.value);
+      saveSettings();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.tab-btn, .tab-content').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        $(b.dataset.tab).classList.add('active');
+        state.activeTab = b.dataset.tab;
+        if (state.activeTab === 'tabFlowchart') {
+          requestAnimationFrame(() => {
+            if (!flowState.userInteracted) fitFlowchart();
+            else applyFlowTransform();
+          });
+        }
+        saveSettings();
+      };
     });
 
     function renderCatalog(q = '') {
-      const lq = q.trim().toLowerCase(); let h = '';
+      const lq = q.trim().toLowerCase();
+      let h = '';
       CATALOG_DATA.forEach(g => {
         const m = g.items.filter(i => !lq || g.category.toLowerCase().includes(lq) || i.syntax.toLowerCase().includes(lq) || i.def.toLowerCase().includes(lq));
         if (!m.length) return;
@@ -1678,43 +2100,92 @@ with open("notes.txt", "r") as f:
     $('catalogSearch').oninput = e => renderCatalog(e.target.value);
 
     $('presetMenuContent').innerHTML = CODE_PRESETS.map(p => `<button data-id="${p.id}"><span>${esc(p.name)}</span></button>`).join('');
-    $('presetMenuContent').querySelectorAll('button').forEach(b => b.onclick = () => {
-      flowState.userInteracted = false;
-      const p = CODE_PRESETS.find(x => x.id === b.dataset.id);
-      $('presetDropdown').classList.remove('show');
-      resetAll(true); pushUndo(p.code); codeTextarea.value = p.code; $('presetBtnLabel').textContent = p.name;
-      syncAll(); if (state.mode === 'block') renderTextToBlocks(p.code);
+    $('presetMenuContent').querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        flowState.userInteracted = false;
+        const p = CODE_PRESETS.find(x => x.id === b.dataset.id);
+        $('presetDropdown').classList.remove('show');
+        resetAll(true);
+        pushUndo(p.code);
+        codeTextarea.value = p.code;
+        $('presetBtnLabel').textContent = p.name;
+        syncAll();
+        if (state.mode === 'block') renderTextToBlocks(p.code);
+      };
     });
+
     $('btnPresetMenu').onclick = e => {
-      e.stopPropagation(); $('fileMenuDropdown').classList.remove('show');
-      const r = $('btnPresetMenu').getBoundingClientRect(); $('presetMenuContent').style.top = (r.bottom + 5) + 'px'; $('presetMenuContent').style.left = r.left + 'px';
+      e.stopPropagation();
+      $('fileMenuDropdown').classList.remove('show');
+      const r = $('btnPresetMenu').getBoundingClientRect();
+      $('presetMenuContent').style.top = `${r.bottom + 5}px`;
+      $('presetMenuContent').style.left = `${r.left}px`;
       $('presetDropdown').classList.toggle('show');
     };
+
     $('btnFileMenu').onclick = e => {
-      e.stopPropagation(); $('presetDropdown').classList.remove('show');
-      const r = $('btnFileMenu').getBoundingClientRect(); $('fileMenuContent').style.top = (r.bottom + 5) + 'px'; $('fileMenuContent').style.left = Math.max(8, r.right - 195) + 'px';
+      e.stopPropagation();
+      $('presetDropdown').classList.remove('show');
+      const r = $('btnFileMenu').getBoundingClientRect();
+      $('fileMenuContent').style.top = `${r.bottom + 5}px`;
+      $('fileMenuContent').style.left = `${Math.max(8, r.right - 195)}px`;
       $('fileMenuDropdown').classList.toggle('show');
     };
-    window.addEventListener('click', () => { $('presetDropdown').classList.remove('show'); $('fileMenuDropdown').classList.remove('show'); });
+
+    window.addEventListener('click', () => {
+      $('presetDropdown').classList.remove('show');
+      $('fileMenuDropdown').classList.remove('show');
+    });
+
     $('btnImport').onclick = () => $('fileImporter').click();
     $('fileImporter').onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
-      const rd = new FileReader(); rd.onload = ev => { pushUndo(ev.target.result); codeTextarea.value = ev.target.result; resetAll(false); if (state.mode === 'block') renderTextToBlocks(codeTextarea.value); }; rd.readAsText(f);
+      const f = e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = ev => {
+        pushUndo(ev.target.result);
+        codeTextarea.value = ev.target.result;
+        resetAll(false);
+        if (state.mode === 'block') renderTextToBlocks(codeTextarea.value);
+      };
+      rd.readAsText(f);
     };
-    const dl = (t, n) => { if (window.AndroidApp && typeof window.AndroidApp.saveFile === 'function') { window.AndroidApp.saveFile(t, n, 'text/plain'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = n; a.click(); };
+
+    const dl = (t, n) => {
+      if (window.AndroidApp && typeof window.AndroidApp.saveFile === 'function') {
+        window.AndroidApp.saveFile(t, n, 'text/plain');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([t]));
+      a.download = n;
+      a.click();
+    };
     $('btnExportPy').onclick = () => dl(codeTextarea.value, 'main.py');
     $('btnExportTxt').onclick = () => dl(codeTextarea.value, 'python_code.txt');
 
     codeTextarea.oninput = () => { clearErrors(); pushUndo(codeTextarea.value); syncAll(); };
     codeTextarea.onscroll = () => { lineNumbers.scrollTop = codeTextarea.scrollTop; syncOverlay(); };
     codeTextarea.onkeydown = e => {
-      if (e.key === 'Tab') { e.preventDefault(); const s = codeTextarea.selectionStart; codeTextarea.value = codeTextarea.value.slice(0, s) + '    ' + codeTextarea.value.slice(codeTextarea.selectionEnd); codeTextarea.selectionStart = codeTextarea.selectionEnd = s + 4; }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = codeTextarea.selectionStart;
+        codeTextarea.value = `${codeTextarea.value.slice(0, s)}    ${codeTextarea.value.slice(codeTextarea.selectionEnd)}`;
+        codeTextarea.selectionStart = codeTextarea.selectionEnd = s + 4;
+      }
     };
 
     loadSettings();
     if (isMobile()) { state.paletteOpen = state.inspectorsOpen = state.catalogOpen = false; }
-    window.addEventListener('resize', () => { if (isMobile()) window.closeMobileDrawers(); if (state.inspectorsOpen && state.activeTab === 'tabFlowchart') { if (!flowState.userInteracted) fitFlowchart(); else applyFlowTransform(); } });
+    window.addEventListener('resize', () => {
+      if (isMobile()) window.closeMobileDrawers();
+      if (state.inspectorsOpen && state.activeTab === 'tabFlowchart') {
+        if (!flowState.userInteracted) fitFlowchart();
+        else applyFlowTransform();
+      }
+    });
     window.addEventListener('load', () => { if (isMobile()) window.closeMobileDrawers(); });
+
     try {
       const savedCode = localStorage.getItem(CODE_KEY);
       codeTextarea.value = (savedCode !== null && savedCode !== '') ? savedCode : CODE_PRESETS[0].code;
@@ -1722,7 +2193,12 @@ with open("notes.txt", "r") as f:
       codeTextarea.value = CODE_PRESETS[0].code;
     }
     undo.cur = codeTextarea.value;
-    applyScale(); syncPanels(); resetScreen(); renderCatalog(); syncAll();
+
+    applyScale();
+    syncPanels();
+    resetScreen();
+    renderCatalog();
+    syncAll();
     if (state.mode === 'block') $('btnSwitchBlocks').click();
   </script>
 
